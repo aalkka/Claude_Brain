@@ -9,7 +9,7 @@
 - (배포판은 빈 슬롯. setup-interview가 채움. 채워진 값은 그 사용자의 인터뷰 산출물이지 코어 상수 아님.)
 
 ## §1 세션 시작
-SessionStart 훅이 recent·open-loops·일정을 넣어 준다. 볼트를 고치기 전에 `git status`를 한 번 본다.
+SessionStart 훅이 recent·open-loops·일정을 넣어 준다. 볼트를 고치기 전에 `git status`를 한 번 본다. 원격은 origin = 내 개인 저장소 · dist = 배포판 템플릿(받기만 · push 는 훅이 막음)이다.
 
 ## §2 읽기·쓰기
 볼트는 크니 통독하지 않는다. 검색(`py -3 3_시스템/search.py --q "<질의>" --k 8`, 낱말이 분명하면 Grep 도)이나 주제 지도(`py -3 3_시스템/moc.py <주제>`)로 후보를 좁히고 필요한 범위만 읽는다. PDF 등 원본은 pdf-ingest 의 색인을 먼저 본다. 버그나 이상이 생기면 `_ref/`에서 과거 진단을 먼저 찾고, 해결한 뒤 incident 를 남긴다.

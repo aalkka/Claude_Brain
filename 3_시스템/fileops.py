@@ -7,7 +7,9 @@
 지운 것은 휴지통에서 되살아난다. 셸 rm·mv 로 볼트 안을 건드리면 훅(hooks/ops-guard.ps1)이 막고 여기로 돌린다.
 
   py -3 3_시스템/fileops.py mv <원래> <새 자리> --why "까닭"     옮기기·이름 바꾸기(위키링크·캔버스·짝 메모가 따라감)
-  py -3 3_시스템/fileops.py rm <경로> --why "까닭"              휴지통(.trash/<날짜>/<원래 경로>)으로 — 영구 삭제 아님
+  py -3 3_시스템/fileops.py mv <원래1> <원래2> … <폴더/> --why ..  여럿을 한 폴더로(한 묶음 · 되돌리기 한 번)
+  py -3 3_시스템/fileops.py rm <경로> [<경로> …] --why "까닭"    휴지통(.trash/<날짜>/<원래 경로>)으로 — 영구 삭제 아님 · 여럿 = 한 묶음
+                                                                1_수집 원본(받은함 포함)은 사용자가 지우라고 했을 때 --user-asked
   py -3 3_시스템/fileops.py restore <id|휴지통 경로> [--to ..]   되살리기
   py -3 3_시스템/fileops.py undo <id>                           행위 하나(또는 한 번에 한 묶음)를 되돌린다
   py -3 3_시스템/fileops.py cp <원본> <볼트 안 자리> --why ..     들이기 — 같은 내용(sha256)이 볼트에 있으면 거절
@@ -1638,16 +1640,22 @@ def write_view(ctx):
 # ── 입구 ─────────────────────────────────────────────────────────────────
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="fileops", description="볼트 안 지우기·옮기기·이름 바꾸기 — 장부·휴지통·링크 고침")
+    ap = argparse.ArgumentParser(prog="fileops", description="볼트 안 지우기·옮기기·이름 바꾸기 — 장부·휴지통·링크 고침",
+                                 formatter_class=argparse.RawDescriptionHelpFormatter, epilog=(
+        "자주 쓰는 꼴:\n"
+        "  rm <경로> [<경로> …] --why 까닭          여럿을 한 번에(한 묶음 · undo <묶음 id> 한 번)\n"
+        "  rm 1_수집/… --user-asked --why 까닭       1_수집 원본(받은함 포함)은 사용자가 지우라고 했을 때만 --user-asked\n"
+        "  mv <원래> <새 자리> · mv <원래1> <원래2> … <폴더/>   여럿 = 한 폴더로\n"
+        "  다른 명령과 잇지 않는다(; && |) — 한 줄에 fileops 하나. 하위 명령 칸 = fileops <명령> -h"))
     ap.add_argument("--vault", default=os.path.dirname(HERE), help="대상 볼트(기본 = 이 대본의 볼트 · 업데이터는 남의 볼트를 준다)")
     ap.add_argument("--by", help="장부의 «누가»(기본 = Claude 셸이면 claude, 아니면 user · 대본은 script:<이름>)")
     ap.add_argument("--dry", action="store_true", help="미리 보기 — 아무것도 바꾸지 않는다")
     sp = ap.add_subparsers(dest="cmd", required=True)
-    p = sp.add_parser("mv", help="옮기기·이름 바꾸기")
-    p.add_argument("src"); p.add_argument("dst"); p.add_argument("--why", default="")
-    p = sp.add_parser("rm", help="휴지통으로")
-    p.add_argument("src"); p.add_argument("--why", default=""); p.add_argument("--count", type=int)
-    p.add_argument("--user-asked", action="store_true", help="1_수집 원본 — 사용자 지시가 있을 때만")
+    p = sp.add_parser("mv", help="옮기기·이름 바꾸기 (여럿 = 마지막에 폴더)")
+    p.add_argument("src", nargs="+", help="옮길 것 — 여럿이면 dst 는 폴더"); p.add_argument("dst"); p.add_argument("--why", default="")
+    p = sp.add_parser("rm", help="휴지통으로 (여럿 = 한 묶음)")
+    p.add_argument("src", nargs="+", help="지울 것 하나 이상"); p.add_argument("--why", default=""); p.add_argument("--count", type=int)
+    p.add_argument("--user-asked", action="store_true", help="1_수집 원본(받은함 포함) — 사용자가 지우라고 했을 때만")
     p = sp.add_parser("restore", help="휴지통에서 되살리기")
     p.add_argument("key", help="rm 행위 id 또는 휴지통 경로"); p.add_argument("--to")
     p = sp.add_parser("undo", help="행위·묶음 되돌리기")
@@ -1687,9 +1695,19 @@ def main(argv=None):
     try:
         c = a.cmd
         if c == "mv":
-            op_mv(ctx, a.src, a.dst, a.why)
+            if len(a.src) > 1 and not (os.path.isdir(to_rel(ctx, a.dst)[1]) or wants_dir(a.dst)):
+                raise Stop("여럿을 옮길 때는 마지막을 폴더로(끝에 / · 없는 폴더도 됨): %s" % a.dst)
+            missing = [s for s in a.src if not os.path.exists(to_rel(ctx, s)[1])]
+            if missing:
+                raise Stop("없음(아무것도 안 함): %s" % ", ".join(missing))
+            for s in a.src:
+                op_mv(ctx, s, a.dst, a.why)
         elif c == "rm":
-            op_rm(ctx, a.src, a.why, count=a.count, user_asked=a.user_asked)
+            missing = [s for s in a.src if not os.path.exists(to_rel(ctx, s)[1])]
+            if missing:
+                raise Stop("없음(아무것도 안 함): %s" % ", ".join(missing))
+            for s in a.src:
+                op_rm(ctx, s, a.why, count=a.count, user_asked=a.user_asked)
         elif c == "restore":
             op_restore(ctx, a.key, a.to)
         elif c == "undo":

@@ -172,7 +172,7 @@ def main():
         r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps1], input=raw,
                            capture_output=True, timeout=TIMEOUT, creationflags=0x08000000 if os.name == "nt" else 0)
     except subprocess.TimeoutExpired:
-        sys.stderr.buffer.write("⛔ 코어 게이트 판정이 {}초 안에 끝나지 않아 막았다(PC 가 몹시 바쁨). 잠시 뒤 다시 시도한다."
+        sys.stderr.buffer.write("⛔ 코어 게이트 판정이 {}초 안에 끝나지 않아 막았다(PC 가 몹시 바쁨). 잠시 뒤 같은 도구를 다시 부른다 — 승인 창이 뜬다. 채팅으로 허락을 구하지 않는다(사용자에게는 «승인 창에서 확인해 주세요» 한 줄)."
                                 .format(TIMEOUT).encode("utf-8"))
         return 2
     except Exception as e:                          # PS 를 못 띄움(powershell 없음 · 기동 실패) — stdin 은 이미 읽었으니 bash 대체는 빈 입력이 된다

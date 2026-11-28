@@ -15,9 +15,9 @@
 분류 엔진 잇기(범용 도구 셋 S4 · 11-18): 판정(judge_one)·황금(gold)은 sort 판정 장부에서 읽는다(bridge · 체계 3_시스템/sort/공지-들이기·황금 ·
     겉 출력은 옛 길과 바이트 같음 = _eval/sort_notice_golden.py). 옛 길 = collect.local.json "sort": false · sort 가 오류를 내면 그 회차만 옛 길 + 대기열 한 줄.
 
-  py -3.11 3_시스템/notice-filter.py extract [--max N] [--again 글번호...] [--batch N]   # 추출 안 된 공지만 claude -p(--again = 첨부 색인을 고친 글도 다시) — 사용량이 든다(누를 때만) · 끝나면 settle
+  py -3 3_시스템/notice-filter.py extract [--max N] [--again 글번호...] [--batch N]   # 추출 안 된 공지만 claude -p(--again = 첨부 색인을 고친 글도 다시) — 사용량이 든다(누를 때만) · 끝나면 settle
                                                          # --batch N = 묶어 부르기(같은 지시문 글 N건까지 한 호출 · 기본 1 = 끔)
-  py -3.11 3_시스템/notice-filter.py judge                # 캐시로 판정·출력만(사용량 0)
+  py -3 3_시스템/notice-filter.py judge                # 캐시로 판정·출력만(사용량 0)
 """
 import argparse
 import concurrent.futures as cf
@@ -975,7 +975,7 @@ def write_status(S):
     """세션 시작 한 줄(생산자) — 판정 대기·열린 수집 대기열이 있을 때만. 없으면 파일을 지워 훅이 조용하게."""
     pending = sum(s['판정 대기'] for s in S.values())
     qopen = sum(1 for ln in open(QUEUE, encoding='utf-8').read().splitlines() if ln.startswith('- [ ]')) if os.path.exists(QUEUE) else 0
-    msg = ' · '.join(x for x in (f'판정 대기 {pending}건 — 추출 단추 `py -3.11 3_시스템/notice-filter.py extract`' if pending else '',
+    msg = ' · '.join(x for x in (f'판정 대기 {pending}건 — 추출 단추 `py -3 3_시스템/notice-filter.py extract`' if pending else '',
                                  f'수집 대기열 열린 {qopen}건 — `3_시스템/_index/수집-대기열.md`' if qopen else '') if x)
     if msg:
         os.makedirs(STATE, exist_ok=True)       # 처음 볼트(배포판)엔 상태 폴더가 없다(S6 — 카드 없음 줄이 대기열에 생기며 처음 여기 닿음)
@@ -1051,7 +1051,7 @@ def judge(quiet=False):
     P = ['## 성과 (출처별 · 로드맵 M1-4)', '| 출처 | 볼트 | 대기 칸 | 판정 대기 | 장부 | 보관 칸 | 헛것 표시 | 쓸모 표시 |', '|---|---|---|---|---|---|---|---|',
          *[f'| {sid} | {s["볼트"]} | {s["대기 칸"]} | {s["판정 대기"]} | {s["장부"]} | {s["보관 칸"]} | {s["헛것"]} | {s["쓸모"]} |' for sid, s in sorted(S.items())],
          f'- 놓침 장부 {len(ms)}건 — 수집 출처 밖에서 찾아 옮긴 일정 줄 + 기록한 놓침', *[f'  - {a} {b} — {c}' for a, b, c in ms],
-         '- 표시: `py -3.11 3_시스템/notice-filter.py mark <글번호> 헛것|쓸모 [메모]` · `… miss "<무엇>" [주소]` (Claude 가 ' + ME + ' 말을 받아 적는다)', '']
+         '- 표시: `py -3 3_시스템/notice-filter.py mark <글번호> 헛것|쓸모 [메모]` · `… miss "<무엇>" [주소]` (Claude 가 ' + ME + ' 말을 받아 적는다)', '']
     L[4:4] = P
     write_status(S)
     # 카드에 물으면 줄어드는 «모름» — 많이 걸리는 순(마감 남은 확인 필요만 · 한 공지에 한 번)

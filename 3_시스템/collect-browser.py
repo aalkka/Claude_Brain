@@ -14,11 +14,11 @@
   · action(시각 예약이 부르는 행위) · legacy_tasks(맡아 둔 옛 예약 이름) · wake_level(기능 단계 id) · filer(파일화 대본)
   · login{line(끊김 대기열 줄), cookie_domain(쿠키 판정 도메인)} · report{from, days, login_max, items_note, items}
 
-  py -3.11 3_시스템/collect-browser.py --known [--source <id>]       # 확장 쪽 known-<id>.json·ext-state.json 만 다시 쓰기
-  py -3.11 3_시스템/collect-browser.py --wake [--source <id>]        # (옛 깨우기 예약) 크롬을 뒤에서 띄우고 반영까지 PC 를 붙든다 · 재우는 것은 윈도 몫
-  py -3.11 3_시스템/collect-browser.py --report [--source <id>]      # 판정 — 날마다 받기·끊김 · 연속 · 배터리 깨기 · 사람 로그인 · 세션 수명
-  py -3.11 3_시스템/collect-browser.py --submissions                 # 제출 기록 일반 칸만 다시 쓰기
-  py -3.11 3_시스템/collect-browser.py --wake-state [--source <id>]  # on | off <까닭> — 시각 예약을 둘지
+  py -3 3_시스템/collect-browser.py --known [--source <id>]       # 확장 쪽 known-<id>.json·ext-state.json 만 다시 쓰기
+  py -3 3_시스템/collect-browser.py --wake [--source <id>]        # (옛 깨우기 예약) 크롬을 뒤에서 띄우고 반영까지 PC 를 붙든다 · 재우는 것은 윈도 몫
+  py -3 3_시스템/collect-browser.py --report [--source <id>]      # 판정 — 날마다 받기·끊김 · 연속 · 배터리 깨기 · 사람 로그인 · 세션 수명
+  py -3 3_시스템/collect-browser.py --submissions                 # 제출 기록 일반 칸만 다시 쓰기
+  py -3 3_시스템/collect-browser.py --wake-state [--source <id>]  # on | off <까닭> — 시각 예약을 둘지
 시험만: COLLECT_TEST_STATE(상태 폴더) · COLLECT_DOWNLOADS · COLLECT_CHROME_PROFILE(임시 프로필) · COLLECT_CHROME_ARGS(더할 크롬 인자 JSON) · COLLECT_HOLD · COLLECT_HOLD_TICK · COLLECT_TASK_DRY=1.
 """
 import argparse

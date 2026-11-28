@@ -129,7 +129,7 @@ def fm_of(path, size=3000):
 def fm_mentions(fm, want):
     """속성 `주제:` 또는 `tags:` 에 주제 이름·별칭이 있나."""
     for key in ("주제", "tags"):
-        m = re.search(r"^%s:\s*(.*)$" % key, fm, re.M)
+        m = re.search(r"^%s:[ \t]*(.*)$" % key, fm, re.M)
         if not m:
             continue
         v = m.group(1).strip()

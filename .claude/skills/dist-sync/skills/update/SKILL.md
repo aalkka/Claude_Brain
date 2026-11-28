@@ -16,6 +16,8 @@ description: 배포판 최신판을 이 볼트로 들인다. "업데이트 있�
 
 ### 1. 배포판을 가져온다 (읽기만)
 
+원격은 **origin = 내 개인 저장소 · dist = 배포판(템플릿) 받기만**이다. `git remote -v` 를 먼저 본다 — dist 가 없고 origin 이 배포판 주소면(옛 설치 · README 1단계 전 판) `git remote rename origin dist` · dist push 주소가 막혀 있지 않으면 `git remote set-url --push dist no-push://dist-is-fetch-only`(새 판엔 `py -3 .claude/skills/dist-sync/scripts/remotes.py fix` 한 줄). 개인 저장소가 없으면 origin 없이 둔다(자동 push 꺼짐 — 템플릿으로 가지 않게). dist 로는 push 하지 않는다(pre-push 훅이 원격 이름과 상관없이 템플릿 주소를 막는다).
+
 ```bash
 git fetch dist
 git worktree add ../brain-dist dist/main

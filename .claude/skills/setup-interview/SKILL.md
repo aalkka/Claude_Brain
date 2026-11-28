@@ -24,7 +24,8 @@ description: 신규 설치 개인최적화. 첫 실행 시 또는 "/재보정" �
    **이웃밀도(graph.neigh_k):** 벡터 채택 시 의미그래프 노트당 자동링크 이웃 수. `config.json` `"graph":{"neigh_k":3}`. **기본 3 그대로 두는 게 정답**(측정 채택값 — avg차수 4.5, 고립0, 소규모 코퍼스 최적). 물어보지 말고 기본 유지 → 사용자가 그래프 조밀/희소를 명시 요구할 때만 조정(밀=5, 희=2). 코퍼스 커지면(수백 노트) union 밀도 선형↑라 재검토. floor·dup은 안전레일이라 건드리지 않음.
 
 9. 개인 백업 저장소: 사용자에게 **개인 비공개 repo URL** 요청. 받으면 —
-   **먼저 `git remote get-url origin` 확인.** origin이 배포 템플릿 repo면 → `git remote rename origin dist`(배포 보존) → `git remote add origin <개인URL>`. **이미 개인 repo면**(사용자가 직접 교체해 둠) → rename 스킵, 그대로 사용. → 마지막에 `git push -u origin main`.
+   `py -3 .claude/skills/dist-sync/scripts/remotes.py set-origin <개인URL>` 한 줄 — origin 이 배포 템플릿이면 dist 로 바꾸고(README 1단계를 건너뛴 설치) dist push 를 막은 뒤 origin 을 개인 repo 로 세운다 · 템플릿 주소를 주면 거절(끝 코드 2 → 비공개 새 저장소를 만들게 안내). → 마지막에 `git push -u origin main`.
+   **원격 규칙: origin = 개인 · dist = 템플릿 받기만**(pre-push 훅이 원격 이름과 상관없이 템플릿 주소 push 를 막는다).
    이후 SessionEnd 자동 push = **개인 repo(origin)로 감**(개인화 완료 후부터 활성 — session-end 가드가 미치환 슬롯 있으면 push 스킵). 배포 repo(dist)는 템플릿 발행(tag) 시에만.
    (2-repo 모델: **배포 repo** = 모두 clone하는 템플릿 / **개인 repo** = 이 사용자의 실제 진화 볼트. 섞이면 안 됨.) URL 없으면 스킵 → 로컬 git만(자동 push 계속 비활성).
 

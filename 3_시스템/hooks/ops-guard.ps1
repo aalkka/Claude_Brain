@@ -41,7 +41,8 @@ Add-Content -Path $logf -Value "$stamp [F] OPS-GUARD $tool $short" -ErrorAction 
 $reason = @'
 ⛔ 볼트 안 지우기·옮기기·이름 바꾸기는 fileops 로만 한다(CLAUDE.md §2 — 장부 자동 기록 · 휴지통 30일 · 링크 고침 · 되돌리기).
   py -3 3_시스템/fileops.py mv <원래> <새 자리> --why "까닭"
-  py -3 3_시스템/fileops.py rm <경로> --why "까닭"
+  py -3 3_시스템/fileops.py rm <경로> [<경로> …] --why "까닭"     (여럿 = 한 묶음 · mv 도 <원래…> <폴더/>)
+  1_수집 원본(받은함 포함)은 사용자가 지우라고 했을 때 rm … --user-asked
   그 밖: cp(들이기) · replace(덮어쓰기) · restore · undo · log · where — py -3 3_시스템/fileops.py -h
   미리 보기는 맨 앞에 --dry. 다른 명령과 잇지 말고(; && |) 따로 부른다. 휴지통 비우기(영구 삭제)는 사람만.
 '@

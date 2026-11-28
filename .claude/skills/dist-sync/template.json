@@ -1,0 +1,4 @@
+{
+ "_": "배포판(공개 템플릿) 저장소 주소 — 볼트는 여기서 받기만 한다. pre-push 훅이 원격 이름과 상관없이 이 주소(와 dist 원격 주소)로 가는 push 를 막고, scripts/remotes.py 가 설치 때 origin 이 이 주소면 dist 로 이름을 바꾸고 push 를 막는다. 템플릿을 갈래로 떠서 따로 내는 사람은 자기 공개 주소를 더한다. 템플릿 주인의 발행 = publish 스킬의 출시 명령만(BRAIN_TEMPLATE_PUSH=1).",
+ "주소": ["https://github.com/aalkka/Claude_Brain"]
+}

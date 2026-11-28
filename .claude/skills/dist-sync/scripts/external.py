@@ -156,10 +156,12 @@ def kind(it):
     h = it.get("하기")
     cmd = it.get("명령") or (h if h and not NOTE.search(h) else None)
     g = it.get("갈래") or ("동의" if cmd else "사람")
+    if g == "자동" and it.get("앱 안"):  # 명령 없이 바탕(옵시디언 플러그인)이 화면 안에서 하는 줄 — 예: 제한 모드 끄기 = 화면이 뜨면 됨 + 꺼진 동봉 플러그인 켜기
+        return "자동", None
     return (g if cmd or g == "사람" else "사람"), (cmd if g != "사람" else None)
 
 
-def row(it, ok):
+def row(it, ok, spec=None):
     m = it.get("재기") if isinstance(it.get("재기"), dict) else {}
     g, cmd = kind(it)
     eye = it.get("화면 확인") or m.get("화면")
@@ -168,7 +170,10 @@ def row(it, ok):
     return {"id": it["id"], "이름": it["이름"], "필수": it.get("필수", False), "됨": ok,
             "누가": "Claude" if it.get("하기") else "사람", "하기": it.get("하기"), "안내": it.get("안내", []),
             "까닭": it.get("까닭", ""), "화면 확인": eye, "기기": it.get("기기", "pc"), "묶음": it.get("묶음"), "모듈": it.get("모듈"),
-            "누름": it.get("누름", []), "갈래": g, "명령": cmd, "선택": not it.get("필수", False)}
+            "누름": it.get("누름", []), "갈래": g, "명령": cmd, "선택": not it.get("필수", False),
+            # 사양 = 이 PC 에서 쓸 수 있나(«사양» 확인 · 종료 0 = 됨 · 없으면 None) · 안 되면 까닭 한 줄(«사양 까닭»)
+            "사양": spec, "사양 까닭": it.get("사양 까닭", "") if spec is False else "",
+            "앱 안": it.get("앱 안"), "켤 플러그인": it.get("켤 플러그인", []), "합침": it.get("합침"), "터미널": it.get("터미널")}
 
 
 def click_text(c):
@@ -208,11 +213,12 @@ def check(root=VAULT, everything=False):
     with ThreadPoolExecutor(max_workers=8) as ex:
         reps = dict(zip(need, ex.map(lambda a: report_of(a, root), need.values())))
         oks = list(ex.map(lambda it: run(it["확인"], cwd=root) if it.get("확인") else None, items))
+        specs = list(ex.map(lambda it: run(it["사양"], cwd=root) if it.get("사양") else None, items))
         moks = list(ex.map(lambda it: measure(it, root, reps), mods))
     # 여럿을 함께 띄우면 바쁜·느린 PC 에서 15초를 넘겨 «모름(?)»이 된다(11-26 잼: git 이 없는 셸에서 git 줄 넷이 «?» · 하나씩은 3~5초 «✗»).
     # 확인 명령이 있는데 모름이 된 줄만 하나씩 길게 다시 잰다.
     oks = [run(it["확인"], timeout=60, cwd=root) if ok is None and it.get("확인") else ok for it, ok in zip(items, oks)]
-    rows =[row(it, ok) for it, ok in zip(items, oks)] + [row(it, ok) for it, ok in zip(mods, moks)]
+    rows = [row(it, ok, sp) for it, ok, sp in zip(items, oks, specs)] + [row(it, ok) for it, ok in zip(mods, moks)]
     return sorted(rows, key=lambda r: (not r["필수"], DEVICE_ORDER.get(r["기기"], 2) if r["필수"] else 0))
 
 
@@ -252,7 +258,7 @@ def check_text(rows):
         for c in r.get("누름") or []:
             L.append("   누름: " + click_text(c))
     if todo or eye:
-        L.append("안내 방법: 한 번에 한 단계만 말하고, 사람이 «했어요» 하면 확인 명령으로 재고 다음 단계로. 선택 항목은 먼저 쓸지 묻는다.")
+        L.append("안내 방법: 동의는 한 번(«다 해줘»·[모두 하기] = 내려받기·설치·관리자 확인까지) · 필수는 끝까지 · 선택은 하지 않고 끝에 목록만 · 한 번에 한 단계는 사람 단계에만 · 빼는 것 = 해당 안 됨(까닭 한 줄)·사용자 값 필요(그 값만 물음).")
     return "\n".join(L)
 
 
@@ -423,7 +429,8 @@ def view(root=VAULT, now=None, human_path=None, seen_path=None):
     import time
     now = now or time.time()
     human_path, seen_path = human_path or HUMAN, seen_path or SEEN
-    rows = check(root)
+    # «합침» 줄(예: 볼트 폴더 신뢰 → Claude 로그인 한 줄)은 화면에서 뺀다 — 합친 줄의 확인이 둘 다 잰다 · check(점검 절차·건강 줄)에는 남김
+    rows = [r for r in check(root) if not r.get("합침")]
     human = _read(human_path)
     first = not os.path.exists(seen_path)
     seen = _read(seen_path)

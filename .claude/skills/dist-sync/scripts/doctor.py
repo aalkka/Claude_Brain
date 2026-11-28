@@ -73,9 +73,20 @@ def main():
         ext, en = external_line()
     except Exception as e:  # 확인이 깨져도 건강 줄의 원래 칸은 나온다
         ext, en = "볼트 밖 설정 확인 못 돎(%s)" % type(e).__name__, 1
+    try:  # 11-29 G116: origin 이 템플릿이거나 dist push 가 열려 있으면 먼저 알린다(자동 push·Claude 의 push 가 공개 템플릿으로 갈 수 있음)
+        spec = importlib.util.spec_from_file_location("dist_remotes", os.path.join(HERE, "remotes.py"))
+        rm = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(rm)
+        rs = rm.state(VAULT)
+        if not rs["ok"]:
+            w = ("✗ origin 이 배포판(템플릿) 저장소 — push 가 템플릿으로 갈 수 있음" if rs["origin_is_template"]
+                 else "✗ dist(템플릿) push 가 안 막힘") + " · 고치기 = py -3 .claude/skills/dist-sync/scripts/remotes.py fix"
+            ext, en = (w + (" · " + ext if ext else "")), 1
+    except Exception:
+        pass
     code, url = git("remote", "get-url", "dist")
     if code:
-        # 새로 받은 볼트는 dist 원격이 없다(받은 곳이 origin) — 고장이 아니라 처음 업데이트 때 더하는 것이라 경고로 세지 않는다.
+        # README 1단계 전 판으로 받은 볼트는 dist 원격이 없다(받은 곳이 origin — 그때는 위 줄이 «origin 이 템플릿»을 알린다).
         # 그래도 볼트 밖 설정 줄은 낸다(2026-11-26: 여기서 먼저 끝나 새 설치의 «볼트 밖 설정 안 됨»이 건강 줄에 한 번도 안 떴다)
         print((ext + " · " if ext else "") + "원격 dist 없음(처음 업데이트 때 더한다)")
         return 1 if (ext and en) else 0

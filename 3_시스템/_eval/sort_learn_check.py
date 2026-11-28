@@ -7,7 +7,7 @@ C S7 evalcls 재생: 측정/notice.json·folder.json 을 sort_learn 의 prequent
 D S7 흉내: 그림자 = 예측만 적고 판정은 대기 그대로 → Claude 판정이 오면 대조 맞음 · 켬 = ③ 이 정함(판정자 통계 · 안 배움).
 E S7 다시 재기 = 대기열 한 줄(열린 동안 한 번).
 F S6 흉내(가짜 장부): 시작 뒤 사람 이동 10 연속 맞음 → 통과 + 대기열 한 줄 · 틀리면 연속 0 · 장부·받은함 안 바뀜 + 진짜 장부 재생(읽기만).
-G 15분 확인 길: 배우기 틱(dry 판정 + 배우기만 씀 · 멎으면 건너뜀) · sklearn 없는 파이썬(py -3.11)은 ③ 건너뜀.
+G 15분 확인 길: 배우기 틱(dry 판정 + 배우기만 씀 · 멎으면 건너뜀) · sklearn 없는 파이썬은 ③ 건너뜀.
 
   py -3 3_시스템/_eval/sort_learn_check.py
 """
@@ -227,7 +227,7 @@ try:
         sort.run()
     finally:
         L.have_sklearn = real_have
-    ok('sklearn 없는 파이썬(15분 확인 py -3.11) — ③ 건너뜀 · 통계 파일 안 씀 · 판정은 그대로',
+    ok('sklearn 없는 파이썬(15분 확인) — ③ 건너뜀 · 통계 파일 안 씀 · 판정은 그대로',
        str(sort.LEARNED['S'].get('통계', '')).startswith('건너뜀') and not os.path.exists(L.path('통계', 'S')) and sort.state('S')['items'], str(sort.LEARNED['S']))
 
     # ════ C S7 evalcls 재생 ════

@@ -2,7 +2,7 @@
 """로그인 가족 파일화(어댑터 canvas·learningx 의 원시) — 확장이 다운로드 폴더에 떨군 원시 JSON·첨부를 볼트로 옮긴다(결정적 · Claude 가 본문을 만지지 않음).
 조리법 칸 filer = collect-file.py 인 출처를 collect-browser.py 가 부른다(11-16 S7 · 옛 개인 층 학교 전용 파일화 대본을 본체로). 자리·머리·이름은 로그인 조리법(collect/browser/<id>.json)에서.
 
-    py -3.11 3_시스템/collect-file.py --source <id> --run <run> --since <epoch> [--course <과목 번호>]
+    py -3 3_시스템/collect-file.py --source <id> --run <run> --since <epoch> [--course <과목 번호>]
 
 - 원시 JSON → 원본 층 원시 칸(조리법 raw_dir · 진짜 원본, git 제외) · 원시 이름 머리 = 조리법 raw_prefix.
 - 공지·과제·첨부 없는 게시글 → `<units_root 역할>/<과목>/<공지|과제>/<날짜> <제목>.md` · 수업계획서 → `<과목>/강의자료/` — 본문은 받은 글자 그대로.

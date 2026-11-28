@@ -222,7 +222,7 @@ def _fm_topics(a):
     if not m:
         return []
     fm = m.group(1)
-    one = re.search(r"^주제:\s*(.+)$", fm, re.M)
+    one = re.search(r"^주제:[ \t]*(.*)$", fm, re.M)     # [ \t] — \s 는 줄을 넘어 빈 «주제:» 아래 «aliases: []» 를 값으로 읽었다(11-29)
     if not one:
         return []
     v = one.group(1).strip()

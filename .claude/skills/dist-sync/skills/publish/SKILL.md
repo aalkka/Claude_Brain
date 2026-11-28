@@ -145,6 +145,8 @@ py -3 .claude/skills/dist-sync/scripts/context_read.py              # 원격 짝
 
 공개 저장소 전송이다. 커밋까지 하고 **멈춰서 확인을 받는다.**
 
+볼트의 dist 원격은 받기만이다(push 주소 = `no-push://…` · pre-push 훅이 원격 이름과 상관없이 템플릿 주소 push 를 막는다 — G116). 템플릿 주인의 발행만 열쇠를 켠 한 줄로 주소에 직접 보낸다: PowerShell `$env:BRAIN_TEMPLATE_PUSH='1'; git -C <배포판 worktree> push <template.json 주소> <sha>:refs/heads/main; Remove-Item Env:BRAIN_TEMPLATE_PUSH` — 명령 파일(폰 승인)에만 쓰고 세션에서 직접 치지 않는다. 앞에 공개 머리·빨리 감기를 잰다.
+
 ### 8. 남은 어긋남을 센다
 
 ```bash

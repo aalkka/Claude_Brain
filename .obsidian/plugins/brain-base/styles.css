@@ -550,6 +550,16 @@ body.bb-nospin.bb-noshimmer [class*="bb-"], body.bb-nospin.bb-noshimmer [class*=
 .bb-setup-q { display: flex; gap: 6px; justify-content: flex-end; }
 .bb-setup-note { font-size: var(--font-ui-smaller); color: var(--text-muted); text-align: end; }
 .bb-setup-guide { text-align: start; }
+/* 0.49.40 — 터미널 열기 · 나중에 켤 것(선택·사양 불가) · 대화창 신뢰 알림 */
+.bb-setup-term { display: inline-flex; align-items: center; gap: 6px; }
+.bb-setup-term-ic { display: inline-flex; }
+.bb-setup-term-ic svg { width: 14px; height: 14px; }
+.bb-setup-row.is-off { opacity: 0.6; }
+.bb-setup-why { text-align: start; padding-inline-start: 28px; margin-top: -2px; }
+.bb-setup-on { margin-inline-start: auto; font-size: var(--font-ui-smaller); padding: 2px 10px; height: auto; }
+.bb-info.bb-trust { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.bb-trust-btn { align-self: flex-end; }
+.bb-setup.bb-opt-more { height: auto; padding: 8px 12px 16px !important; border-top: 1px solid var(--background-modifier-border); margin-top: 8px; }
 .bb-setup-sec.is-pc input[type="checkbox"] { margin: 0 2px 0 6px; }
 .bb-setup-ib { padding: 0 6px; }
 .bb-setup-ib svg { width: 14px; height: 14px; }

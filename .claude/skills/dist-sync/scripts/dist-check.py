@@ -174,6 +174,23 @@ def tracked(B):
     return [r for r in out.splitlines() if r] if code == 0 else []
 
 
+def layer_gaps(A, ship):
+    """⑤ 배포 목록엔 있는데 층 규칙이 코어·씨앗·CLAUDE 로 안 보는 볼트 파일 — 업데이트(dist-diff)가 옮기지 않아 받은 볼트에서 빠진다(11-29 G82 ⑫)."""
+    if ship is None:
+        return []
+    out, ack = [], load_ack(A)
+    for r in sorted(tracked(A)):
+        if r.startswith(tuple(dd.DIST_PLUGINS)) or dd.PERSONAL_PART in r.split("/")[:-1] or acked(ack, r, ALWAYS):
+            continue                     # 플러그인 = 따로 옮김 · 기능 옆 personal/ = 일부러 안 실음 · --always 로 적은 자리
+        feat = dd.shipped(ship, r)
+        if not feat:
+            continue
+        lay = dd.layer(r)
+        if lay not in ("코어", "씨앗", dd.L_CLAUDE):
+            out.append({"path": r, "what": "배포 목록(%s)엔 있는데 층 = %s — 업데이트가 안 옮김" % (feat, lay)})
+    return out
+
+
 def drops(B, ship):
     """⑤ 배포판에 있는데 배포 목록 밖인 코어 — 빼기 후보. 한 번 잘못 실린 것이 고칠 때마다 다시 실리던 고리를 여기서 끊는다(11-15)."""
     if ship is None:
@@ -797,6 +814,7 @@ def check(A=VAULT, B=None, do_fetch=False, ship_path=None):
     res["undecided"] = []
     res["unsynced"], top = unsynced(A, B, ship, res["undecided"])
     res["drops"] = drops(B, ship)
+    res["layer_gaps"] = layer_gaps(A, ship)
     res["pointers"] = pointers(A, B, load_ack(A)) if ship is not None else []
     res["make"] = make_paths(A, ship_path) if ship is not None else None
     res["last_publish"] = stamp(top)
@@ -893,7 +911,8 @@ def external_gaps(A, B, ack=None):
 
 def scope(r):
     """범위 칸 — 정할 것(목록 밖 새 코어) · 빼기 후보 · 가리킴 · 목록의 잘못."""
-    return len(r.get("undecided", [])) + len(r.get("drops", [])) + len(r.get("pointers", [])) + len((r.get("ship") or {}).get("잘못", [])) + len(r.get("make") or [])
+    return (len(r.get("undecided", [])) + len(r.get("drops", [])) + len(r.get("pointers", [])) + len((r.get("ship") or {}).get("잘못", []))
+            + len(r.get("make") or []) + len(r.get("layer_gaps", [])))
 
 
 def pending_leaks(r):
@@ -940,7 +959,7 @@ def summary(r):
         return "배포판 최신(어긋남 0 · 원격 받아 본 때 %s)%s" % (r["fetched"], note)
     parts = [("정할 것", len(r.get("undecided", []))), ("빼기 후보", len(r.get("drops", []))),
              ("없는 것을 가리킴", len(r.get("pointers", []))), ("배포 목록 잘못", len((r.get("ship") or {}).get("잘못", []))),
-             ("만드는 길 없는 개인 파일", len(r.get("make") or [])),
+             ("만드는 길 없는 개인 파일", len(r.get("make") or [])), ("층 어긋남", len(r.get("layer_gaps", []))),
              ("안 올린 고침", len(r["unsynced"])), ("커밋 안 함", len(r["uncommitted"])),
              ("push 안 함", len(r["unpushed"])), ("받을 것", len(r["remote_only"])),
              ("안내 없는 바깥 설정", len(r.get("external", []))), ("모듈 계약 어긋남", len(r.get("contracts", []))),
@@ -978,6 +997,9 @@ def report(r):
         L += ["   - %s (%s · 볼트 %s)" % (x["path"], x["what"], x["vault"]) for x in r["undecided"]]
         L += ["   - %s (빼기 후보)" % x["path"] for x in r["drops"]]
         L += ["   - %s (목록 잘못 — 낱개 경로로)" % x for x in bad]
+        lg = r.get("layer_gaps", [])
+        L.append("⑤-층 배포 목록엔 있는데 층 규칙이 안 옮기는 파일(업데이트에서 빠짐) %d — 고치기 = dist-diff 층 표 · 일부러면 --ack <경로> --always" % len(lg))
+        L += ["   - %s — %s" % (x["path"], x["what"]) for x in lg]
         L.append("⑥ 배포판 글이 배포판에 없는 것을 가리킴 %d" % len(r["pointers"]))
         L += ["   - %s — %s" % (x["path"], " · ".join(x["why"])) for x in r["pointers"]]
         mk = r.get("make")

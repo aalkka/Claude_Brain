@@ -358,7 +358,27 @@ def layer(rel):
     # 지식 칸의 나머지는 역할에 없어도 사용자 것이다 — 옛 판 자리(sessions·decisions)와 사용자가 만든 폴더의 이름이 리포트에 올라왔다(2026-11-03 사본 시험)
     if p.startswith(KNOWLEDGE + "/"):
         return "개인"
+    # 11-29 G82 ⑫: 배포 목록(ship.json)의 본체·모듈 칸에 든 대본은 코어다 — 층 표(CORE)에만 기대면 새로 실은 대본
+    # (topic_register.py 등)이 «미분류»로 업데이트에서 빠지는데, 같은 판의 스킬이 그 대본을 부른다. 목록 = 이 대본 옆 ship.json
+    # (업데이트 = 새 배포판 것 · publish = 볼트 것). 어긋남은 dist-check «층 어긋남»이 잡는다.
+    if p.startswith((".claude/", "3_시스템/")) and in_ship_core(p):  # mf:allow-path
+        return "코어"
     return "미분류"
+
+
+_SHIP_CORE = None
+
+
+def in_ship_core(p):
+    """p 가 이 대본 옆 배포 목록의 «본체 ·»·«모듈 ·» 칸에 드는가(경로 또는 폴더/)."""
+    global _SHIP_CORE
+    if _SHIP_CORE is None:
+        root = os.path.normpath(os.path.join(HERE, "..", "..", "..", ".."))
+        s = load_ship(root) or {}
+        _SHIP_CORE = ({x for x, f in s.items() if f.startswith(("본체", "모듈")) and not x.endswith("/")},
+                      tuple(x for x, f in s.items() if f.startswith(("본체", "모듈")) and x.endswith("/")))
+    files, dirs = _SHIP_CORE
+    return p in files or p.startswith(dirs)
 
 
 def sha(path):

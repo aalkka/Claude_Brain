@@ -556,7 +556,7 @@ Add-Content -Path $logf -Value "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') [$mode
 $reason = @'
 ⚠ 코어 수정 — ADR-006. 승인받은 수정도 아래를 확인한다.
 - 필요한가: 새 강제층은 실측 2건 이상일 때만. 기존 기능·훅으로 되면 짓지 않는다.
-- 절차: diff 제시 → 승인 → ADR. 고치라는 지시가 코어 수정 승인까지 뜻하진 않는다. 롤백 커밋을 먼저 확보한다.
+- 절차: 승인 = 이 도구 호출에 뜨는 승인 창 하나(고치라는 지시가 승인을 뜻하진 않는다 · 채팅으로 따로 묻지 않는다) → 붙인 뒤 ADR. 롤백 커밋을 먼저 확보한다.
 - 검증: 격리 환경에서, 이 변경이 건드리는 축을 덮는 회귀 케이스로. powershell 5.1 로 돌린다.
 - 범위: 의도한 것만 바꾼다. 검사 대상을 넓히지 않고 외부 의존성을 넣지 않는다. 실패 방향을 정한다(검증 실패 = 막음, 도구 없음 = 통과).
 - 비용: CLAUDE.md·recent·open-loops·훅 출력을 늘리면 하나를 뺀다.
@@ -578,14 +578,21 @@ if ($decision -eq 'allow') {
     exit 0
 }
 
+# 11-29 G39·G94(Sandbox T4a «승인창 없이 채팅으로 허락을 구함» · 머리 없는 시험: 창은 떴으나 창 글 = 긴 준수사항 · 거절 뒤 diff 를 보이며 채팅으로 다시 물음)
+# → 창 글은 사람이 읽을 한 줄 · Claude 에게는 «승인 = 이 창 · 채팅 허락 금지 · 막히면 '승인 창에서 확인' 한 줄» 을 준다.
+$askNote = "승인 = 이 도구 호출에 뜬 승인 창 하나다. 채팅으로 허락을 따로 구하지 않는다(«고쳐도 될까요?»·diff 를 보이고 고르게 하기 금지). 코어를 또 고칠 때도 바꿀 내용을 한 줄로 말하고 바로 도구를 부른다 — 창이 다시 뜬다. 거절되면 «승인 창에서 거절돼 바꾸지 않았습니다» 한 줄로 끝내고 다시 묻지 않는다. 승인 창 없이 막히면(창을 못 띄우는 실행) «승인 창에서 확인해 주세요 — 터미널 claude 나 옵시디언 대화창에서 다시» 한 줄만 쓴다."
+$shown = "코어 파일 고침($target) — 허락하면 바뀌고, 거절하면 그대로 둔다."
 if ($decision -eq 'deny') {
-    $reason = "⚠ 코어 쓰기 차단 — 무인 실행 토큰의 허용 범위 밖이다(대상 $target, 범위 $scp).`n승인할 사람이 없으므로 대기하지 않고 즉시 실패시킨다. 이 수정은 대화형 세션에서 다시 시도하고, 지금은 open-loops.md에 제안으로만 남긴다."
+    $reason = "⚠ 코어 쓰기 차단 — 무인 실행 토큰의 허용 범위 밖이다(대상 $target, 범위 $scp).`n승인할 사람이 없으므로 대기하지 않고 즉시 실패시킨다. 채팅으로 허락을 구하지 않는다 — 사용자에게는 «승인 창에서 확인해 주세요 — 터미널 claude 나 옵시디언 대화창에서 다시» 한 줄만 알리고, 지금은 open-loops.md에 제안으로만 남긴다."
+    $shown = $reason
+} else {
+    $reason = $askNote + "`n" + $reason
 }
 
 @{ hookSpecificOutput = @{
     hookEventName            = 'PreToolUse'
     permissionDecision       = $decision
-    permissionDecisionReason = $reason
+    permissionDecisionReason = $shown
     additionalContext        = $reason
 } } | ConvertTo-Json -Depth 5 -Compress
 exit 0

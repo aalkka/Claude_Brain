@@ -7,13 +7,16 @@
   원격 sha 를 이 PC 가 알면 원격sha..로컬sha · 새 가지(원격 sha 0)·모르는 원격 sha 면 로컬sha --not --remotes=<원격 이름>
   (이름 없는 URL 로 보내면 그 쪽이 무엇을 가졌는지 몰라 전 이력) · 로컬 sha 0(가지 지우기)은 볼 것 없음.
   이미 원격에 있는 이력(11-15 전에 샌 것)은 범위 밖이라 평소 push 를 막지 않는다.
+템플릿 주소(11-29 G116): 원격 이름과 상관없이 보낼 주소가 배포판(템플릿)이면 범위를 보기 전에 막는다 — 볼트는 템플릿에서 받기만 한다.
+  템플릿 = .claude/skills/dist-sync/template.json «주소» ∪ dist 원격 주소 · 템플릿 주인의 발행 = publish 출시 명령(BRAIN_TEMPLATE_PUSH=1)만.
 끝 코드: 0 = 통과 · 3 = 막음 · 그 밖(예외·파이썬 없음) = pre-push 의 sh 판이 처음부터 다시 한다.
 
-  (pre-push 가 부름)  py -3 3_시스템/hooks/pre-push-scan.py <원격 이름> < 참조 줄
+  (pre-push 가 부름)  py -3 3_시스템/hooks/pre-push-scan.py <원격 이름> <주소> < 참조 줄
   py -3 3_시스템/hooks/pre-push-scan.py --check   아직 안 보낸 커밋(@{u}..HEAD · 따라가는 가지 없으면 --not --remotes)만 재서
                                                   {"hits": [[커밋, 경로], …]} 한 줄 — drift.py 건강 줄(막힌 push 는 훅 밖에서 안 보인다)
 """
 import json
+import os
 import re
 import subprocess
 import sys
@@ -89,6 +92,44 @@ def hits(revs):
     return res
 
 
+TEMPLATE_JSON = ".claude/skills/dist-sync/template.json"  # 배포판(템플릿) 주소 목록 · 없으면 dist 원격 주소만
+SCP = re.compile(r"^[\w.-]+" + "@" + r"([\w.-]+):(.*)$")
+
+
+def norm(url):
+    """주소 비교용(dist-sync/scripts/remotes.py 와 같은 뜻) — 스킴·계정·.git·끝 / 를 떼고 소문자 · scp 꼴 = https 꼴 · 로컬 경로는 절대 경로."""
+    u = (url or "").strip()
+    if not u:
+        return ""
+    if u.startswith("file://"):
+        u = u[7:]
+    m = SCP.match(u)
+    if m and not re.match(r"^[a-z]:[\\/]", u, re.I):
+        u = m.group(1) + "/" + m.group(2)
+    elif re.match(r"^[a-z][a-z0-9+.-]*://", u, re.I):
+        u = re.sub(r"^[^@/]*@", "", re.sub(r"^[a-z][a-z0-9+.-]*://", "", u, flags=re.I))
+    else:
+        u = os.path.abspath(u)
+    u = u.replace("\\", "/").rstrip("/")
+    if u.lower().endswith(".git"):
+        u = u[:-4]
+    return u.rstrip("/").lower()
+
+
+def templates():
+    s = set()
+    try:
+        with open(TEMPLATE_JSON, encoding="utf-8") as f:
+            s |= {norm(x) for x in json.load(f).get("주소", []) if x}
+    except (OSError, ValueError):
+        pass
+    r = git("config", "--get", "remote.dist.url")
+    if r.returncode == 0:
+        s.add(norm(r.stdout.decode("utf-8", "replace")))
+    s.discard("")
+    return s
+
+
 def log(msg):
     try:
         with open(LOG, "a", encoding="utf-8", newline="") as f:
@@ -105,6 +146,13 @@ def main():
         out.write(json.dumps({"hits": hits(revs)}, ensure_ascii=False).encode("utf-8") + b"\n")
         return 0
     remote = sys.argv[1] if len(sys.argv) > 1 else ""
+    url = sys.argv[2] if len(sys.argv) > 2 else ""
+    if url and os.environ.get("BRAIN_TEMPLATE_PUSH") != "1" and norm(url) in templates():
+        out.write("❌ push 막음 — {} 는 배포판(템플릿) 저장소다. 볼트는 템플릿에서 받기만 한다(origin = 내 개인 저장소).\n".format(url).encode("utf-8"))
+        out.write("   바로잡기 = py -3 .claude/skills/dist-sync/scripts/remotes.py fix  (origin 이 템플릿이면 dist 로 바꾸고 push 를 막음) · 개인 저장소 = remotes.py set-origin <주소>\n".encode("utf-8"))
+        log("pre-push BLOCKED 템플릿 주소 → {} {}".format(remote, url))
+        out.flush()
+        return 3
     lines = sys.stdin.buffer.read().decode("utf-8", "replace").splitlines()
     found = []
     for revs in ranges(lines, remote):

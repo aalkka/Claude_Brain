@@ -23,7 +23,7 @@ S7 — 체계 «사다리.통계»: false(기본 · 보스 11-18) | "그림자" 
   ③ 덮음이 보기 100건 동안 안 늚.
   상태 = _index/sort/통계-<체계>.json(보기 글·문턱·덮음 내력·그림자 예측·대조) · 장부 = _index/sort/통계.jsonl.
 
-15분 확인 길(11-18 보스): 공지 판정 다리는 py -3.11(sklearn 없음)로 돌아 그 안의 run 은 S5 만 하고 ③ 은 건너뜀. collect-tick.py 끝의
+15분 확인 길(11-18 보스): 공지 판정 다리가 sklearn 없는 파이썬으로 돌면 그 안의 run 은 S5 만 하고 ③ 은 건너뜀. collect-tick.py 끝의
   `py -3 3_시스템/sort_learn.py tick` 이 판정은 안 쓰는(dry) run 으로 S5·S7 배우기 파일을 쓰고 S6(sort_inbox) 을 돌린다 — 엔진 상태·체계 파일·
   배우기 파일이 그대로면 건너뜀(_index/sort/배우기-틱.json «마지막» = 틱이 살아 있나).
 """
@@ -262,7 +262,7 @@ _sk, _models, _preds, _files = [], {}, {}, {}
 
 
 def have_sklearn():
-    """15분 확인은 py -3.11(sklearn 없음)로 돈다 — 그 프로세스에서는 ③ 을 건너뛰고 `sort_learn.py tick`(py -3)이 맡는다."""
+    """15분 확인이 sklearn 없는 파이썬으로 돌면 그 프로세스에서는 ③ 을 건너뛰고 `sort_learn.py tick`(py -3)이 맡는다."""
     import importlib.util
     return importlib.util.find_spec('sklearn') is not None
 

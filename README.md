@@ -15,9 +15,12 @@ Obsidian 볼트 + Claude Code 개인 지식 시스템. 토큰 최적화·맥락 
    ```
    git clone <이 저장소 주소> <내볼트경로>
    cd <내볼트경로>
+   git remote rename origin dist
+   git remote set-url --push dist no-push://dist-is-fetch-only
    git branch --show-current
    ```
    마지막 줄이 `main` 을 내면 됐다. 아무것도 안 내면(태그로 받은 경우) `git switch -c main` 을 한 번 친다 — 가지가 없으면 세션 커밋이 고아가 된다.
+   가운데 두 줄 = 이 저장소(배포판 템플릿)는 **받기만** 한다. 받은 곳의 이름을 `dist` 로 바꾸고 그쪽 push 를 막는다 — 그대로 두면 내 노트가 공개 템플릿으로 올라갈 수 있다. 업데이트(받기)는 그대로 된다. `origin` 은 7단계에서 내 비공개 개인 저장소로 세운다. `git remote -v` 가 `dist … (fetch)` 와 `dist no-push://… (push)` 두 줄만 내면 됐다.
    `<내볼트경로>` 는 짧게 둔다(140자 이하). 더 길면 윈도의 260자 경로 제한에 걸려 받기가 `failed to create directory`·`failed to unlink` 로 멈춘다 — 그때는 먼저 `git config --global core.longpaths true` 를 치고 다시 받는다.
 2. **git 훅 활성**(secret 차단 게이트) **+ 이름·메일**(자동 커밋에 필요 · 이 볼트에만):
    ```
@@ -86,12 +89,14 @@ git commit -m "update 전 상태 저장"
 
 ```bash
 git remote add dist <설치할 때 clone 한 그 URL>
+git remote set-url --push dist no-push://dist-is-fetch-only
 git fetch dist
 git worktree add ../brain-dist dist/main
 ```
 
 - 이미 있다는 오류(`remote dist already exists`)가 나면 정상이다. 나머지 줄만 실행한다.
-- `origin`은 내 개인 백업 repo다. **건드리지 않는다.**
+- `origin`은 내 개인 백업 repo다. **건드리지 않는다.** 단 `git remote -v` 의 `origin` 이 배포판 주소(설치할 때 clone 한 그 URL)면 첫 줄 대신 `git remote rename origin dist` 를 친다 — 그대로 두면 자동 push 가 공개 템플릿으로 간다.
+- 둘째 줄 = dist 는 받기만 한다(push 막음 · 받기는 그대로).
 
 **3단계 — Claude 에게 맡긴다**
 

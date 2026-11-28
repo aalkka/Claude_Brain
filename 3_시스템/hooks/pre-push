@@ -3,9 +3,24 @@
 # pre-commit 이 내리고 exclude 에 적어도 틈(처음 찾는 커밋 · 손으로 친 --no-verify 커밋)이 남는다 — 원격에는 가지 않게 여기서 막는다.
 # 판정 = pre-push-scan.py(범위마다 git 두 번) · 끝 코드 0 = 통과 · 3 = 막음 · 그 밖(파이썬 없음·대본 깨짐) = 아래 sh 판이 처음부터 다시 한다.
 # 범위·까닭은 pre-push-scan.py 머리말 · 이미 원격에 있는 이력은 범위 밖(평소 push 를 막지 않음).
+# 11-29 G116: 원격 이름과 상관없이 배포판(템플릿) 주소로 가는 push 도 막는다 — 볼트는 템플릿에서 받기만 한다(origin = 개인 저장소).
+#   템플릿 주소 = .claude/skills/dist-sync/template.json «주소» ∪ dist 원격 주소 · 템플릿 주인의 발행 = publish 출시 명령(BRAIN_TEMPLATE_PUSH=1)만.
 input=$(cat)
-printf '%s\n' "$input" | py -3 3_시스템/hooks/pre-push-scan.py "$1"
+printf '%s\n' "$input" | py -3 3_시스템/hooks/pre-push-scan.py "$1" "$2"
 case $? in 0) exit 0 ;; 3) exit 1 ;; esac
+
+tnorm() { printf '%s' "$1" | tr 'A-Z\\' 'a-z/' | sed -e 's#^file://##' -e 's#^[a-z][a-z0-9+.-]*://##' -e 's#^[^@/]*@##' -e 's#^\([^/:][^/:]*\):#\1/#' -e 's#/*$##' -e 's#\.git$##' -e 's#/*$##'; }
+if [ "$BRAIN_TEMPLATE_PUSH" != 1 ]; then
+	want=$(tnorm "$2")
+	for t in $(grep -o 'https\{0,1\}://[^"]*' .claude/skills/dist-sync/template.json 2>/dev/null) $(git config --get remote.dist.url); do
+		if [ -n "$want" ] && [ "$(tnorm "$t")" = "$want" ]; then
+			echo "❌ push 막음 — $2 는 배포판(템플릿) 저장소다. 볼트는 템플릿에서 받기만 한다(origin = 내 개인 저장소)."
+			echo "   바로잡기 = py -3 .claude/skills/dist-sync/scripts/remotes.py fix  (origin 이 템플릿이면 dist 로 바꾸고 push 를 막음) · 개인 저장소 = remotes.py set-origin <주소>"
+			printf '%s pre-push BLOCKED 템플릿 주소(sh 판) → %s %s\r\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$1" "$2" >> 3_시스템/_index/hooks.log 2>/dev/null
+			exit 1
+		fi
+	done
+fi
 
 remote=$1   # 아래 고리의 set -- 가 $1 을 덮는다
 named=0

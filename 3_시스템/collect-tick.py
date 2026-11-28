@@ -8,8 +8,8 @@
 마지막 줄 = «받은 것: <출처 이름> 요약 N · 웹 새 글 M» — brain.py 가 «받은 것 없음»이면 장부에 짧게만 적는다(actions.json 의 empty).
 잠금·로그 자리 = 예약 엔진(collect-schedule.py)과 같음(수집 창·로드맵이 그 로그를 읽는다).
 
-  py -3.11 3_시스템/collect-tick.py [--dry]        # 15분 반영 한 번(--dry = 무엇을 할지만)
-  py -3.11 3_시스템/collect-tick.py --at <출처>    # 시각 예약 «외부뇌-수집 <출처>»(= collect-schedule.py --at)
+  py -3 3_시스템/collect-tick.py [--dry]        # 15분 반영 한 번(--dry = 무엇을 할지만)
+  py -3 3_시스템/collect-tick.py --at <출처>    # 시각 예약 «외부뇌-수집 <출처>»(= collect-schedule.py --at)
 """
 import argparse
 import importlib.util
@@ -72,7 +72,7 @@ def queue(src, what):
 
 def learn_tick():
     """분류 배우기 틱(sort_learn.py tick · S5·S7 그림자 + S6 받은함 그림자 · 11-18 보스) — 판정·파일 이동 없음 · LLM 0.
-    sklearn 이 py -3 에만 있어 py -3 으로 부른다(이 대본은 py -3.11). 따로 감쌈: 실패해도 수집은 그대로(로그 한 줄).
+    sklearn 은 README 의 py -3 에 깔리므로 py -3 으로 부른다(이 대본을 sklearn 없는 다른 파이썬이 불러도 배우기는 돈다). 따로 감쌈: 실패해도 수집은 그대로(로그 한 줄).
     할 것이 없으면(엔진 상태·체계 파일 그대로 · 새 사람 이동 없음) 출력도 로그도 없다."""
     try:
         import shutil
@@ -142,7 +142,7 @@ def mobility_on():
 
 def act_tick():
     """분류 동작 틱(범용 도구 셋 S8·S9 · 11-18) — 넘김 장부의 새 줄을 태그 도구(tag.py sync · «노트에 쓰기» 켠 체계만 파일을 씀)와
-    알림 도구(alert.py run · 알림 동작이 있는 체계만 폰·수집 창)가 맞춘다. LLM 0 · 둘 다 순수 파이썬이라 이 파이썬(py -3.11)으로 · 숨은 창(sh).
+    알림 도구(alert.py run · 알림 동작이 있는 체계만 폰·수집 창)가 맞춘다. LLM 0 · 둘 다 순수 파이썬이라 이 대본을 부른 파이썬으로 · 숨은 창(sh).
     노트 쓰기 켠 체계 0 · 알림 동작 체계 = 지금 없음(옛 항공권 관찰 체계는 11-23 폐기 · 분류 run 이 이미 알림 도구를 불렀으면 여기는 그물).
     따로 감쌈 · 실패해도 수집 그대로 · 한 일이 없으면 출력도 로그도 없다."""
     for f, p in (('tag.py', os.path.join(SYS, 'tag.py')), ('alert.py', ALERT_TOOL)):

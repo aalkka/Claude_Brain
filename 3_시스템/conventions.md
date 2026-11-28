@@ -44,7 +44,7 @@ source: claude
 - 새 노트와 `created`가 2026-10-30 이후인 노트에 빠진 키는 커밋 때 `props-sync.py`가 채우고 표 순서로 놓는다. 그 전 노트와 속성 없는 md는 손대지 않는다.
 - `updated`는 커밋 때 `props-sync.py`가 파일 수정 날짜로 적으니 값을 손으로 고치지 않는다.
 - `created` 면제: MOC·recent·open-loops·profile·설계노트·사용자설명서.
-- 필요할 때 표 뒤에 더한다: `type`(semantic·episodic·procedural·decision·moc·incident, 없으면 semantic) · `confidence`(verified·hypothesized, 합성·수집물은 hypothesized) · `sensitive: true`(push 제외) · `author`(수집물 게시자).
+- 필요할 때 표 뒤에 더한다: `type`(semantic·episodic·procedural·decision·moc·incident, 없으면 semantic) · `confidence`(verified·hypothesized, 합성·수집물은 hypothesized) · `sensitive: true`(push 제외만 — PC 검색·Claude 에는 보인다 · 폰은 모바일 연결 설정 «숨김»일 때만 안 보임) · `author`(수집물 게시자).
 - `작업.md`: 0_작업 표 + work.py 가 읽는 `보냄`·`결과물`·`저장소`·`가지`. `단계: 끝` = 끝난 작업.
 
 # 파일 이름과 MOC
