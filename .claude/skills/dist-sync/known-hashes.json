@@ -233,6 +233,7 @@
 "fa70db9bbb9a": "037325ab0cd6630f"
 },
 ".claude/skills/dist-sync/scripts/privguard.py": {
+"05fd278bd615": "c3129e90ec1f9626",
 "624e6a31b405": "6252f0e595b42ff7"
 },
 ".claude/skills/dist-sync/scripts/pub_merge.py": {
@@ -1971,6 +1972,6 @@
 "ee6ae77ae203": "d168445d9c0c3e26"
 }
 },
-"rev": "9f4e96195b42",
+"rev": "ffec6059b5c7",
 "schema": 1
 }
