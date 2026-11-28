@@ -140,6 +140,7 @@
 "048b749ded42": "959d59e71b4e57e8",
 "20cd292dc761": "ea8f5cf6ad0a9bf9",
 "2ecbda4491ba": "7b4c0d60532c14e5",
+"3bc01d8bbc5f": "1b51724c581674dc",
 "650ccef264e6": "92ec18fdf6deec41",
 "6ce7eed426cf": "68f743d10fa4c899",
 "7527303b95a3": "64c6abd930d7e650",
@@ -226,6 +227,7 @@
 "b78ee88c3022": "e6457bfdbc634088"
 },
 ".claude/skills/dist-sync/scripts/external.py": {
+"0834d7f1a2dc": "6a014d832b6cc8c7",
 "588d5be321c7": "288d10e10fa1fade",
 "92cc8ee90a63": "bc0dcea1fa6a1498",
 "beaf20a25a0e": "17bc89772321adc5",
@@ -1972,6 +1974,6 @@
 "ee6ae77ae203": "d168445d9c0c3e26"
 }
 },
-"rev": "ffec6059b5c7",
+"rev": "f4b66a035e78",
 "schema": 1
 }
