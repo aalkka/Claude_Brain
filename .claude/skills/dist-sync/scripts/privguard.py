@@ -638,7 +638,7 @@ def main(argv=None):
         elif a.tree:
             ship = dd.load_ship(vault)
             root = os.path.abspath(a.tree)
-            whole = norm(root) in [norm(r) for r in conf.get("repos") or []]
+            whole = a.repo_product or norm(root) in [norm(r) for r in conf.get("repos") or []]   # 저장소 목록 밖 폴더(받아 푼 사본 등)는 --repo-product 로 통째 제품
             ls = subprocess.run(["git", "-c", "core.quotepath=off", "ls-files", "-z"], cwd=root, capture_output=True)
             files = [x for x in ls.stdout.decode("utf-8", "replace").split("\0") if x] if not ls.returncode else \
                 [os.path.relpath(os.path.join(dp, f), root) for dp, _, fs in os.walk(root) for f in fs]
@@ -648,6 +648,11 @@ def main(argv=None):
                 if not ok or not dd.text_encoding(full):
                     continue
                 recs += [(rel.replace("\\", "/"), i, ln) for i, ln in enumerate(read(full).splitlines(), 1)]
+            seen = len({r[0] for r in recs})
+            print("privguard --tree: 잰 글 파일 %d · 줄 %d" % (seen, len(recs)), file=sys.stderr)
+            if not seen:   # 잰 것이 없는데 «없음(0)» 이면 통과로 읽힌다(11-29 · 받아 푼 사본·볼트 밖 폴더에 심은 값을 못 잡음)
+                print("privguard: 검사 못 함 — 잰 글 파일 0(저장소 목록 밖·볼트 밖 폴더면 --repo-product · git 저장소면 커밋된 파일만 셈)", file=sys.stderr)
+                return 2
         else:
             ap.print_help()
             return 2
