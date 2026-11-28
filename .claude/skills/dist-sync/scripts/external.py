@@ -146,15 +146,29 @@ def measure(it, root, reports):
     return None
 
 
+NOTE = re.compile(r"<|\([^)]*[가-힣]|^setup-interview")  # 하기가 자리표(<이름>)·한국어 덧말·다른 절차면 그대로 못 돌림
+
+
+def kind(it):
+    """기본 세팅 세 갈래(사용자 11-29 A) — (갈래, 명령). 자동 = 볼트 안·되돌릴 수 있어 화면이 열릴 때 대본이 돌림 ·
+    동의 = PC 를 바꾸거나 내려받음([모두 하기] 한 번) · 사람 = 안내만. 명령 = 그대로 돌릴 한 줄(«명령» 칸 · 없으면 덧말 없는 «하기»).
+    갈래 칸이 없으면: 돌릴 명령이 있으면 동의 · 없으면 사람(자동은 칸에 적은 것만 — 묻지 않고 돌리므로)."""
+    h = it.get("하기")
+    cmd = it.get("명령") or (h if h and not NOTE.search(h) else None)
+    g = it.get("갈래") or ("동의" if cmd else "사람")
+    return (g if cmd or g == "사람" else "사람"), (cmd if g != "사람" else None)
+
+
 def row(it, ok):
     m = it.get("재기") if isinstance(it.get("재기"), dict) else {}
+    g, cmd = kind(it)
     eye = it.get("화면 확인") or m.get("화면")
     if ok is None and m.get("앱"):
         eye = eye or "기기 보고가 없음 — 먼저 그 기기를 짝짓고 앱을 한 번 연다"
     return {"id": it["id"], "이름": it["이름"], "필수": it.get("필수", False), "됨": ok,
             "누가": "Claude" if it.get("하기") else "사람", "하기": it.get("하기"), "안내": it.get("안내", []),
             "까닭": it.get("까닭", ""), "화면 확인": eye, "기기": it.get("기기", "pc"), "묶음": it.get("묶음"), "모듈": it.get("모듈"),
-            "누름": it.get("누름", [])}
+            "누름": it.get("누름", []), "갈래": g, "명령": cmd, "선택": not it.get("필수", False)}
 
 
 def click_text(c):

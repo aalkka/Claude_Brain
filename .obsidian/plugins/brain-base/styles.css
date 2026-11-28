@@ -548,6 +548,9 @@ body.bb-nospin.bb-noshimmer [class*="bb-"], body.bb-nospin.bb-noshimmer [class*=
 .bb-setup-ask svg { width: 12px; height: 12px; }
 .bb-setup-askwhy { color: var(--text-faint); }
 .bb-setup-q { display: flex; gap: 6px; justify-content: flex-end; }
+.bb-setup-note { font-size: var(--font-ui-smaller); color: var(--text-muted); text-align: end; }
+.bb-setup-guide { text-align: start; }
+.bb-setup-sec.is-pc input[type="checkbox"] { margin: 0 2px 0 6px; }
 .bb-setup-ib { padding: 0 6px; }
 .bb-setup-ib svg { width: 14px; height: 14px; }
 /* 기본 세팅 덮개(setupcover.ts · 11-26 초안 A «창 전체 덮개») — 모달 아래·그 밖의 위 · 뚫는 자리는 clip-path 로 도려냄 */
@@ -561,6 +564,7 @@ body.bb-gating .status-bar { display: none; }
 .bb-gate-sp { flex: 1; }
 .bb-gate-n { font-size: var(--font-ui-smaller); color: var(--text-faint); font-weight: var(--font-normal); font-variant-numeric: tabular-nums; }
 .bb-gate-re.is-spinning svg { animation: bb-spin 0.8s linear infinite; }
+.bb-gate-side.is-gone { display: none; }
 .bb-gate-body { padding: 0; max-width: none; overflow: visible; flex: none; }
 .bb-setup-wait.is-busy { display: flex; justify-content: center; padding: 24px 0; }
 .bb-setup-wait.is-busy::before { content: ""; width: 14px; height: 14px; box-sizing: border-box; border: 1.5px solid var(--text-faint); border-top-color: transparent; border-radius: 50%; animation: bb-spin 0.8s linear infinite; }

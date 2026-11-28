@@ -20,6 +20,7 @@
   },
   {
    "id": "pip-core",
+   "명령": "py -3 -m pip install sentence-transformers \"markitdown[docx,pptx,xlsx]\" \"lxml<6.2\" pypdfium2 pdfplumber pillow olefile psutil",
    "이름": "파이썬 꾸러미(검색·원본 색인)",
    "종류": ["파이썬 패키지"],
    "쓰는 곳": ["3_시스템/search.py", "3_시스템/ingest.py", "3_시스템/brain.py", "3_시스템/viewlook.py"],
@@ -50,6 +51,7 @@
   },
   {
    "id": "embed-model",
+   "갈래": "동의",
    "이름": "검색 모델과 첫 색인(약 470MB)",
    "종류": ["파이썬 패키지"],
    "쓰는 곳": ["3_시스템/search.py"],
@@ -107,6 +109,7 @@
   },
   {
    "id": "git-branch",
+   "갈래": "자동",
    "이름": "main 가지 만들기",
    "종류": ["git 설정"],
    "쓰는 곳": ["3_시스템/hooks/*"],
@@ -121,6 +124,7 @@
   },
   {
    "id": "git-hooks",
+   "갈래": "자동",
    "이름": "git 훅 켜기(비밀값 차단)",
    "종류": ["git 설정"],
    "쓰는 곳": ["3_시스템/hooks/*"],
@@ -151,6 +155,7 @@
   },
   {
    "id": "autocommit-task",
+   "명령": "py -3 3_시스템/autocommit.py --install",
    "이름": "기록 보존 예약(«외부뇌 기록 보존» · 30분)",
    "종류": ["작업 스케줄러"],
    "쓰는 곳": ["3_시스템/autocommit.py"],
@@ -165,6 +170,7 @@
   },
   {
    "id": "reclaim-task",
+   "명령": "py -3 3_시스템/own.py install",
    "이름": "되찾기 예약(«외부뇌 되찾기» · 10분)",
    "종류": ["작업 스케줄러", "브라우저", "Claude 사용자 설정"],
    "쓰는 곳": ["3_시스템/own.py"],
@@ -176,6 +182,7 @@
   },
   {
    "id": "restart-tasks",
+   "명령": "py -3 3_시스템/restart.py install",
    "이름": "자동 재시작 예약(«외부뇌 자동 재시작» · «외부뇌 재시작 뒤»)",
    "종류": ["작업 스케줄러", "전원"],
    "쓰는 곳": ["3_시스템/restart.py"],
@@ -310,6 +317,7 @@
   },
   {
    "id": "obsidian-app",
+   "명령": "winget install --id Obsidian.Obsidian -e --accept-source-agreements --accept-package-agreements",
    "이름": "옵시디언 설치·볼트 열기",
    "종류": ["프로그램 설치"],
    "쓰는 곳": [".obsidian/community-plugins.json", "3_시스템/restructure.py"],
@@ -416,6 +424,7 @@
   },
   {
    "id": "defuddle",
+   "명령": "npm install -g defuddle",
    "이름": "웹페이지 읽기 도구(defuddle)",
    "종류": ["node 도구"],
    "쓰는 곳": [".claude/skills/defuddle/SKILL.md"],
@@ -444,6 +453,7 @@
   },
   {
    "id": "door",
+   "명령": "py -3 3_시스템/door.py install",
    "이름": "받는 문(탐색기 우클릭·단축키로 받은함에 넣기)",
    "종류": ["레지스트리"],
    "쓰는 곳": ["3_시스템/door.py"],
@@ -462,6 +472,7 @@
   },
   {
    "id": "collect-tasks",
+   "명령": "py -3 3_시스템/collect-schedule.py --sync",
    "이름": "수집 시각 예약(«외부뇌-수집 …» · 15분 반영 · PC 깨우기)",
    "종류": ["작업 스케줄러", "전원"],
    "쓰는 곳": ["3_시스템/collect-schedule.py", "3_시스템/collect-browser.py", "3_시스템/options.py"],
