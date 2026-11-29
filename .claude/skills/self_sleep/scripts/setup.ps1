@@ -1,4 +1,4 @@
-# 자체 절전 예약 작업 등록 — 사람 승인 뒤 실행한다(지속 설정). 관리자 불필요(이 사용자 로그온 트리거 · gpu_guard 11-13 실측).
+﻿# 자체 절전 예약 작업 등록 — 사람 승인 뒤 실행한다(지속 설정). 관리자 불필요(이 사용자 로그온 트리거 · gpu_guard 11-13 실측).
 #   powershell -ExecutionPolicy Bypass -File <볼트>\.claude\skills\self_sleep\scripts\setup.ps1                   # 등록 + 바로 띄움
 #   powershell -ExecutionPolicy Bypass -File <볼트>\.claude\skills\self_sleep\scripts\setup.ps1 -RetireGpuGuard   # + 옛 «외부뇌 절전 지킴이»(gpu_guard) 작업을 끔(지우지 않음 · 되돌리기 = Enable-ScheduledTask)
 #   powershell -ExecutionPolicy Bypass -File <볼트>\.claude\skills\self_sleep\scripts\setup.ps1 -Remove           # 지우기(돌던 것도 끔)

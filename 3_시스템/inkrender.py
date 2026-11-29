@@ -901,4 +901,7 @@ def main():
 
 
 if __name__ == "__main__":
+    for _s in (sys.stdout, sys.stderr):   # 파이프·cp949 콘솔에서 — ✓ « 를 찍다 죽지 않게(11-29)
+        if hasattr(_s, "reconfigure"):
+            _s.reconfigure(encoding="utf-8")
     sys.exit(main())

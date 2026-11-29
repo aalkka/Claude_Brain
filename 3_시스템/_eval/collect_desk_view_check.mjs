@@ -21,8 +21,25 @@ const cp = (rel) => {
   if (fs.existsSync(a)) fs.cpSync(a, path.join(TV, rel), { recursive: true });
 };
 if (!fs.existsSync(path.join(REAL, "3_시스템/_index/collect"))) { console.log("건너뜀: 수집 기록 없음(3_시스템/_index/collect) — 출처를 받아 본 볼트에서 돈다"); process.exit(0); }
+// 로그인 출처(가족 browser · 조리법 3_시스템/collect/browser/<id>.json · 단위 표 units 가 있는 첫째) — id·자리를 시험에 박지 않고 조리법 칸에서 읽는다(11-29 · 없으면 그 줄들을 건너뜀)
+const BREC = (() => {
+  const d = path.join(REAL, "3_시스템/collect/browser");
+  if (!fs.existsSync(d)) return null;
+  for (const f of fs.readdirSync(d).filter((f) => f.endsWith(".json")).sort()) {
+    try { const r = JSON.parse(fs.readFileSync(path.join(d, f), "utf8")); if (r.units && r.id === f.slice(0, -5)) return r; } catch {}
+  }
+  return null;
+})();
+const BID = BREC?.id ?? null;
+const SREL = (rel) => "3_시스템/" + rel; // 조리법 자리 칸 = 3_시스템 기준
+const BSTATE = BREC ? SREL(BREC.state || "_index/" + BREC.id) : null;
+const BUNITS = BREC ? SREL(BREC.units) : null;
+const BDESK = BREC?.settings ? SREL(BREC.settings) : null;
+const BKNOWN = BID ? `3_시스템/collect-ext/known-${BID}.json` : null;
+const CANDP = "3_시스템/collect/candidates/candidates.json"; // 후보 자리(collect_desk.py CAND)
 fs.rmSync(TV, { recursive: true, force: true });
-for (const r of [MOD, "3_시스템/views.json", "3_시스템/collect", "3_시스템/tutorial", "3_시스템/lms/courses.json", "3_시스템/lms/candidates.json", "3_시스템/collect-ext/manifest.json", "3_시스템/_index/collect/web.log", "3_시스템/_index/collect/평가.json", "3_시스템/_index/lms/manifest.json", "3_시스템/_index/lms/auto.log", "3_시스템/_index/lms/runs", "3_시스템/_index/수집-대기열.md", "2_지식/modules/mobility/알림-설정.md", "2_지식/일/외부뇌/자격-카드.md", "2_지식/일정"]) cp(r);
+for (const r of [MOD, "3_시스템/views.json", "3_시스템/collect", "3_시스템/tutorial", "3_시스템/collect-ext/manifest.json", "3_시스템/_index/collect/web.log", "3_시스템/_index/collect/평가.json", "3_시스템/_index/수집-대기열.md", "2_지식/modules/mobility/알림-설정.md", "2_지식/일/외부뇌/자격-카드.md", "2_지식/일정",
+  ...(BREC ? [BUNITS, BREC.manifest ? SREL(BREC.manifest) : BSTATE + "/manifest.json", BSTATE + "/auto.log", BSTATE + "/runs"] : [])]) cp(r);
 for (const f of ["brain.py", "roles.py", "roles.json", "collectlib.py", "collect-schedule.py", "fileops.py", "claude_bin.py", "schedule.py", "lms-schedule.py", "web-collect.py", "notice-filter.py"]) cp("3_시스템/" + f);
 cp(".claude/skills/mobility/scripts/alarms.py");   // 폰 알림 엔진 = mobility(11-16 · 없으면 수집 창이 «알림» 칸을 안 그림)
 for (const f of fs.readdirSync(path.join(REAL, "3_시스템/_index/collect"))) if (f.endsWith(".json")) cp("3_시스템/_index/collect/" + f);
@@ -31,7 +48,8 @@ fs.writeFileSync(path.join(TV, "3_시스템/ingest_vision.py"), "def subscriptio
 const deskActs = JSON.parse(fs.readFileSync(path.join(REAL, "3_시스템/actions.json"), "utf8")).actions.filter((a) => a.id.startsWith("collect_desk."));
 fs.writeFileSync(path.join(TV, "3_시스템/actions.json"), JSON.stringify({ schema: 1, actions: deskActs }));
 // 실제 상태에 기대지 않게 씨앗(11-06 실제는 후보 0 · 판정 대기 0 이라 «손이 필요한 곳»·후보 단추 시험이 비었다) — 후보 둘 · 시험 출처에 판정 대기 한 건
-fs.writeFileSync(path.join(TV, "3_시스템/lms/candidates.json"), JSON.stringify({ candidates: [
+fs.mkdirSync(path.dirname(path.join(TV, CANDP)), { recursive: true });
+fs.writeFileSync(path.join(TV, CANDP), JSON.stringify({ candidates: [
   { id: "zz-cand-1", name: "시험 후보 하나", host: "one.example", url: "http://one.example/", measured: "시험", note: "시험" },
   { id: "zz-cand-2", name: "시험 후보 둘", host: "two.example", url: "http://two.example/", measured: "시험", note: "시험" }] }));
 // 시험 출처 = 진짜 조리법 가운데 거를 말(title_skip)이 있고 볼트에 둔 글이 있는 regex 출처의 이름순 첫째 — 출처 id 를 시험에 박지 않는다(11-16 배포판 개인 값 빼기)
@@ -47,9 +65,12 @@ if (!SCI) throw new Error("시험 출처 없음 — 거를 말이 있고 볼트�
   st.items.zz9001 = { title: "시험 판정 대기 글", date: "2026-11-01", run: "20261101-0000", stage: true };
   fs.writeFileSync(sp, JSON.stringify(st));
 }
-const runsDir = path.join(TV, "3_시스템/_index/lms/runs");
-const extNew = JSON.parse(fs.readFileSync(path.join(TV, "3_시스템/collect-ext/manifest.json"), "utf8")).version;
-fs.writeFileSync(path.join(runsDir, "lms-run-시험판.json"), JSON.stringify({ kind: "status", login: "ok", at: Date.now(), version: extNew })); // 새 판 확장이 돈 뒤의 모습
+const runsDir = BSTATE ? path.join(TV, BSTATE, "runs") : null;
+const extNew = readJ(path.join(TV, "3_시스템/collect-ext/manifest.json"), {}).version;
+if (runsDir) {
+  fs.mkdirSync(runsDir, { recursive: true });
+  fs.writeFileSync(path.join(runsDir, "lms-run-시험판.json"), JSON.stringify({ kind: "status", login: "ok", at: Date.now(), version: extNew })); // 새 판 확장이 돈 뒤의 모습
+}
 const PLUG = path.join(TV, ".obsidian/plugins/brain-base");
 fs.mkdirSync(PLUG, { recursive: true });
 for (const f of ["main.js", "manifest.json", "styles.css"]) fs.copyFileSync(path.join(REAL, ".obsidian/plugins/brain-base", f), path.join(PLUG, f));
@@ -132,7 +153,7 @@ const until = async (fn, ms = 15000) => {
 };
 const q = (s) => JSON.stringify(s);
 const clickF = (src, f) => inFrame(`document.querySelector('[data-src="${src}"][data-f="${f}"]').click(); return 1`);
-// 전체·자동 판정·크롬 열기·PC 깨우기는 톱니 작은 창 안(11-12 안 3 가) — 열려 있지 않으면 연다
+// 전체·자동 판정·크롬 띄우기·PC 깨우기는 톱니 작은 창 안(11-12 안 3 가) — 열려 있지 않으면 연다
 const openPop = () => inFrame(`if(!document.querySelector('.pop'))document.querySelector('[data-pop]').click(); return 1`);
 const select = (id) => inFrame(`document.querySelector('[data-sel="${id}"]').click(); return 1`);
 const click = (sel) => inFrame(`document.querySelector(${q(sel)}).click(); return 1`);
@@ -155,15 +176,18 @@ try {
     const st = await ev(`const t = ${T}; return { name: t.step?.name ?? null, i: t.i, wait: t.step?.wait ?? '', point: t.step?.point ?? '', ended: t.ended }`);
     if (st.ended) break;
     steps++;
-    if (st.wait === "보임 모듈화면") {
-      await until(() => ev(`const t = ${T}; t.draw(); return !!t.find(${q(st.point)})`));
-      await ev(`${T}.find(${q(st.point)}).click(); return 1`);
-    } else await ev(`document.querySelector('.bb-tt-card button.mod-cta')?.click(); return 1`);
-    if (!(await until(async () => { const now = await ev(`const t = ${T}; return { i: t.i, ended: t.ended }`); return now.ended || now.i !== st.i; }))) { stuck = st.name; break; }
+    // 해 보기 = 엔진 풀이(형식 2 «풀이:» 줄 · 사람 입력 길은 tutorial_human.mjs 몫) · 글 카드 = «다음»
+    const moved = () => until(async () => { const now = await ev(`const t = ${T}; return { i: t.i, ended: t.ended }`); return now.ended || now.i !== st.i; });
+    await ev(`await ${T}.solve(); return 1`).catch(() => {});
+    if (!(await moved())) {
+      await ev(`document.querySelector('.bb-tt-card button.mod-cta')?.click(); return 1`);
+      if (!(await moved())) { stuck = st.name; break; }
+    }
   }
   ok("튜토리얼 장 끝까지(7단계)", steps === 7 && !stuck, `단계 ${steps} · 멈춤 ${stuck}`);
   await ev(`[...document.querySelectorAll('.bb-tt-card button')].find((b) => b.textContent === '닫기')?.click(); return 1`);
   await sleep(600);
+  if (await ev(`return !!${T}.ch`)) await ev(`${T}.stop(); return 1`); // 멈춘 장도 연습 자료를 치우고 진짜 화면을 잰다
   ok("튜토리얼 끝 = 화면이 닫힘", await until(() => ev(`return app.workspace.getLeavesOfType('brain-module-view').length === 0`)));
 
   // ── 읽기 ── (곁창을 접고 연다 — 곁창 바로 옆이면 위쪽 꼴(.ch)이라 왼쪽 나무(.lr)를 재는 줄이 선다 · 11-06 collect-add)
@@ -179,23 +203,26 @@ try {
   await sleep(500);
   await shot("collect-wide.png");
 
-  await select("mylms");
-  const m = data.sources.find((s) => s.id === "mylms");
+  const m = BID && data.sources.find((s) => s.id === BID);
+  if (!m) console.log("건너뜀(줄): 로그인 출처 없음 — 로그인 출처 칸(숫자·과목·확장 판·지금 받기)");
+  else {
+  await select(BID);
   const tm = await text();
-  ok("mylms 숫자", [m.tot.posts, m.tot.files, m.tot.board].every((n) => tm.includes(String(n))), JSON.stringify(m.tot));
-  ok("mylms 과목 줄", (await inFrame(`return document.querySelectorAll('.crow').length`)) === m.courses.length, String(m.courses.length));
-  ok("mylms 알림", tm.includes(`${m.alarm.days.join("·")}일 전 ${m.alarm.at.join(" ")}`));
+  ok("로그인 출처 숫자", [m.tot.posts, m.tot.files, m.tot.board].every((n) => tm.includes(String(n))), JSON.stringify(m.tot));
+  ok("로그인 출처 과목 줄", (await inFrame(`return document.querySelectorAll('.crow').length`)) === m.courses.length, String(m.courses.length));
+  if (m.alarm) ok("로그인 출처 알림", tm.includes(`${m.alarm.days.join("·")}일 전 ${m.alarm.at.join(" ")}`));
   ok("확장 칸 = 새 판 · 옛 판 표시 없음", tm.includes(extNew) && !tm.includes("옛 판"));
-  ok("지금 받기 단추 있음", await has('[data-fetch="mylms"]'));
+  ok("지금 받기 단추 있음", await has(`[data-fetch="${BID}"]`));
   await openPop();
-  ok("톱니 작은 창 = PC 깨우기·크롬 열기·자동 판정·전체", await until(async () => (await inFrame(`return [...document.querySelectorAll('.pop span')].map(x=>x.textContent).join('·')`)) === "PC 깨우기·크롬 열기·자동 판정·전체"));
+  ok("톱니 작은 창 = PC 깨우기·크롬 띄우기·자동 판정·전체", await until(async () => (await inFrame(`return [...document.querySelectorAll('.pop span')].map(x=>x.textContent).join('·')`)) === "PC 깨우기·크롬 띄우기·자동 판정·전체"));
   fs.writeFileSync(path.join(runsDir, "lms-run-시험판.json"), JSON.stringify({ kind: "status", login: "ok", at: Date.now(), version: "0.0.1" }));
-  ok("옛 판 = 표시 · 지금 받기 단추 없음", await until(async () => (await text()).includes("옛 판") && !(await has('[data-fetch="mylms"]'))));
+  ok("옛 판 = 표시 · 지금 받기 단추 없음", await until(async () => (await text()).includes("옛 판") && !(await has(`[data-fetch="${BID}"]`))));
   fs.writeFileSync(path.join(runsDir, "lms-run-시험판.json"), JSON.stringify({ kind: "status", login: "ok", at: Date.now(), version: extNew }));
-  await until(() => has('[data-fetch="mylms"]'));
-  await shot("collect-mylms.png");
-  await click('[data-open="mylms"]');
-  ok("로그인·사이트 단추 = 행위로 연다", await until(() => LEDGER().some((e) => e.action === "collect_desk.open" && e.args.source === "mylms" && e.code === 0)));
+  await until(() => has(`[data-fetch="${BID}"]`));
+  await shot("collect-browser.png");
+  await click(`[data-open="${BID}"]`);
+  ok("로그인·사이트 단추 = 행위로 연다", await until(() => LEDGER().some((e) => e.action === "collect_desk.open" && e.args.source === BID && e.code === 0)));
+  }
 
   await select(SCI);
   await click('[data-seg="pend"]');
@@ -209,7 +236,9 @@ try {
   await inFrame(`document.querySelector('.it').classList.add('go'); document.querySelector('.it').dataset.note = ${q(noteFile)}; document.querySelector('.it .n').click(); return 1`);
   ok("글을 누르면 옆 칸에 열림", await until(() => ev(`let ok=false; app.workspace.iterateAllLeaves(l=>{ if(l.view?.file?.path===${q(noteFile)}) ok=true }); return ok`)));
 
-  const sch = data.sources.find((s) => s.alarm && s.alarm.on && s.id !== "mylms");
+  const sch = data.sources.find((s) => s.alarm && s.alarm.on && s.id !== BID);
+  if (!sch) console.log("건너뜀(줄): 알림 켠 출처 없음(폰 알림 = mobility) — 알림 칸");
+  else {
   await select(sch.id);
   await sleep(1500); // 앞 글이 다 열리기 전에 또 누르면 옵시디언이 그 열기를 삼킨다(화면 문 쪽 일)
   await click(".link[data-note]");
@@ -217,6 +246,7 @@ try {
   const AL = path.join(TV, "2_지식/modules/mobility/알림-설정.md");
   fs.writeFileSync(AL, fs.readFileSync(AL, "utf8").replace('"며칠_전": [3, 1]', '"며칠_전": [7, 2]'));
   ok("설정을 고치면 화면이 따라옴", await until(async () => (await text()).includes("7·2일 전")));
+  }
 
   // ── 고치기 ──
   await select(SCI);
@@ -325,29 +355,32 @@ try {
   await click(`[data-open="${LOCAL}"]`);
   ok("주소를 누르면 행위로 연다", await until(() => LEDGER().some((e) => e.action === "collect_desk.open" && e.args.source === LOCAL && e.code === 0)));
 
-  // ── mylms ──
-  await select("mylms");
+  // ── 로그인 출처(조리법 units·settings 자리) ──
+  if (!m || !BDESK) console.log("건너뜀(줄): 로그인 출처(설정 자리 있는 것) 없음 — 과목 빼기·지금 받기·끄기");
+  else {
+  await select(BID);
   await until(() => has('[data-f="course"]'));
   const course = await inFrame(`return document.querySelector('[data-f="course"][data-v$="=off"]').dataset.v.split('=')[0]`);
   await click(`[data-f="course"][data-v="${course}=off"]`);
-  ok("과목 빼기 = _제외 로", await until(() => !J("3_시스템/lms/courses.json")[course] && J("3_시스템/lms/courses.json")._제외[course]));
-  ok("과목 빼기 = known 에서 빠짐", await until(() => !J("3_시스템/collect-ext/known-mylms.json").courses.includes(Number(course))));
+  ok("과목 빼기 = _제외 로", await until(() => !J(BUNITS)[course] && J(BUNITS)._제외[course]));
+  ok("과목 빼기 = known 에서 빠짐", await until(() => !J(BKNOWN).courses.includes(Number(course))));
   await until(() => has(`[data-f="course"][data-v="${course}=on"]`));
   await click(`[data-f="course"][data-v="${course}=on"]`);
-  ok("과목 넣기 = 되돌아옴", await until(() => J("3_시스템/lms/courses.json")[course] && J("3_시스템/collect-ext/known-mylms.json").courses.includes(Number(course))));
-  await until(() => has('[data-fetch="mylms"]'));
-  await click('[data-fetch="mylms"]');
-  ok("mylms 지금 받기 = desk + known fetchNow", await until(() => J("3_시스템/lms/desk.json").fetch_now && J("3_시스템/collect-ext/known-mylms.json").fetchNow === J("3_시스템/lms/desk.json").fetch_now));
-  ok("mylms 받기 대기 표시", await until(async () => (await text()).includes("받기 대기")));
-  await until(() => inFrame(`return document.querySelector('[data-src="mylms"][data-f="enabled"]').dataset.v === 'false'`));
-  await clickF("mylms", "enabled");
-  ok("mylms 끄기 = desk + known paused", await until(() => J("3_시스템/lms/desk.json").enabled === false && J("3_시스템/collect-ext/known-mylms.json").paused === true));
+  ok("과목 넣기 = 되돌아옴", await until(() => J(BUNITS)[course] && J(BKNOWN).courses.includes(Number(course))));
+  await until(() => has(`[data-fetch="${BID}"]`));
+  await click(`[data-fetch="${BID}"]`);
+  ok("로그인 출처 지금 받기 = desk + known fetchNow", await until(() => J(BDESK).fetch_now && J(BKNOWN).fetchNow === J(BDESK).fetch_now));
+  ok("로그인 출처 받기 대기 표시", await until(async () => (await text()).includes("받기 대기")));
+  await until(() => inFrame(`return document.querySelector('[data-src="${BID}"][data-f="enabled"]').dataset.v === 'false'`));
+  await clickF(BID, "enabled");
+  ok("로그인 출처 끄기 = desk + known paused", await until(() => J(BDESK).enabled === false && J(BKNOWN).paused === true));
   await openPop();
-  ok("mylms 끔 = 크롬 열기 스위치 잠김", await until(() => inFrame(`return document.querySelector('.pop [data-f="wake"]').disabled`)));
+  ok("로그인 출처 끔 = 크롬 띄우기 스위치 잠김", await until(() => inFrame(`return document.querySelector('.pop [data-f="wake"]').disabled`)));
   await inFrame(`document.querySelector('[data-pop]').click(); return 1`);
-  await until(() => inFrame(`return document.querySelector('[data-src="mylms"][data-f="enabled"]').dataset.v === 'true'`));
-  await clickF("mylms", "enabled");
-  ok("mylms 켜기 = known paused 풀림", await until(() => J("3_시스템/collect-ext/known-mylms.json").paused === false));
+  await until(() => inFrame(`return document.querySelector('[data-src="${BID}"][data-f="enabled"]').dataset.v === 'true'`));
+  await clickF(BID, "enabled");
+  ok("로그인 출처 켜기 = known paused 풀림", await until(() => J(BKNOWN).paused === false));
+  }
 
   // ── 후보 ──
   const c0 = data.candidates[0], c1 = data.candidates[1];
@@ -356,11 +389,11 @@ try {
   await shot("collect-cand.png");
   await click(`[data-cand="${c0.id}"][data-a="계약"]`);
   ok("계약 = 묻는 창이 먼저", await until(() => inFrame(`return document.querySelector('.dlg p')?.textContent === ${q(c0.name + " 수집을 계약하시겠습니까?")}`)));
-  ok("묻는 동안 안 씀", !J("3_시스템/lms/candidates.json").candidates[0].answer);
+  ok("묻는 동안 안 씀", !J(CANDP).candidates[0].answer);
   await click(".dlg [data-y]");
-  ok("계약 = 답 저장 · 대기열 한 줄", await until(() => J("3_시스템/lms/candidates.json").candidates[0].answer === "계약" && fs.readFileSync(path.join(TV, "3_시스템/_index/수집-대기열.md"), "utf8").includes(`\`${c0.id}\` (Claude) 수집 계약 승인`)));
+  ok("계약 = 답 저장 · 대기열 한 줄", await until(() => J(CANDP).candidates[0].answer === "계약" && fs.readFileSync(path.join(TV, "3_시스템/_index/수집-대기열.md"), "utf8").includes(`\`${c0.id}\` (Claude) 수집 계약 승인`)));
   ok("계약해도 조리법이 저절로 안 생김", !fs.existsSync(path.join(TV, `3_시스템/collect/${c0.id}.json`)));
-  ok("계약 대기 표시 · mylms 실패로 안 뜸", await until(async () => (await inFrame(`return document.querySelector('[data-sel="cand:${c0.id}"]').innerText`)).includes("계약 대기") && !(await inFrame(`return document.querySelector('[data-sel="mylms"]').innerText`)).includes("실패")));
+  ok("계약 대기 표시 · mylms 실패로 안 뜸", await until(async () => (await inFrame(`return document.querySelector('[data-sel="cand:${c0.id}"]').innerText`)).includes("계약 대기") && !(m && (await inFrame(`return document.querySelector('[data-sel="${BID}"]').innerText`)).includes("실패"))));
   await select(`cand:${c1.id}`);
   await until(() => has(`[data-cand="${c1.id}"][data-a="안 함"]`));
   await click(`[data-cand="${c1.id}"][data-a="안 함"]`);
@@ -371,13 +404,13 @@ try {
   await clickF("*", "all_off");
   ok("전체 끄기 = 묻는 창", await until(() => inFrame(`return document.querySelector('.dlg p')?.textContent === '모든 수집을 끄시겠습니까?'`)));
   await click(".dlg [data-y]");
-  ok("전체 끄기 = collect.local.json all_off + known paused", await until(() => J(SWF).all_off === true && J("3_시스템/collect-ext/known-mylms.json").paused === true));
+  ok("전체 끄기 = collect.local.json all_off + known paused", await until(() => J(SWF).all_off === true && (!m || J(BKNOWN).paused === true)));
   ok("전체 끄기 = 모든 출처 줄 꺼짐", await until(() => inFrame(`return [...document.querySelectorAll('.lr:not([data-sel^="cand:"])')].every(r => r.innerText.includes('꺼짐'))`)));
   await until(() => inFrame(`return document.querySelector('[data-f="all_off"]').dataset.v === 'false'`));
   await clickF("*", "all_off");
   ok("전체 켜기", await until(() => J(SWF).all_off === false));
   ok("전체 켜기 = 화면도 켜짐으로", await until(() => inFrame(`return ![...document.querySelectorAll('.lr')].some(r => r.innerText.includes('꺼짐'))`)));
-  ok("전체 스위치는 desk.json 에 안 씀", !fs.existsSync(path.join(TV, "3_시스템/lms/desk.json")) || !["all_off", "auto_judge"].some((k) => k in J("3_시스템/lms/desk.json")));
+  ok("전체 스위치는 desk.json 에 안 씀", !BDESK || !fs.existsSync(path.join(TV, BDESK)) || !["all_off", "auto_judge"].some((k) => k in J(BDESK)));
 
   const led = LEDGER().filter((e) => e.action === "collect_desk.set");
   ok("장부에 남음", led.length >= 12 && led.every((e) => e.code === 0), `${led.length}줄`);

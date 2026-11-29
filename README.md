@@ -45,7 +45,7 @@ Obsidian 볼트 + Claude Code 개인 지식 시스템. 토큰 최적화·맥락 
    ```
    py -3 3_시스템/search.py --rebuild
    ```
-5. Obsidian에서 이 폴더를 볼트로 열기. «제한 모드 끄기(커뮤니티 플러그인 켜기)»를 고르면 동봉 플러그인 **Brain Source**가 켜진다 — 원본(PDF·docx·pptx·xlsx·hwp·csv·html)을 옵시디언 안에서 보고 고치고, 엑셀식 `.sheet` 를 편집하고, 같은 이름 md 를 원본 아래 메모 칸으로 붙인다. 원본은 기본으로 보호(읽기 전용) 상태로 열린다.
+5. Obsidian에서 이 폴더를 볼트로 열기. 신뢰 창에서 «작성자를 신뢰하고 플러그인 사용하기»(영문 화면 «Trust author and enable plugins»)를 고르면 동봉 플러그인 **Brain Source**가 켜진다 — 원본(PDF·docx·pptx·xlsx·hwp·csv·html)을 옵시디언 안에서 보고 고치고, 엑셀식 `.sheet` 를 편집하고, 같은 이름 md 를 원본 아래 메모 칸으로 붙인다. 원본은 기본으로 보호(읽기 전용) 상태로 열린다.
    (선택) 옵시디언 설정 › 일반 › «명령줄 인터페이스» 켜기 — 파일을 옮길 때 옵시디언이 링크를 함께 고친다.
    옵시디언 안 대화창(볼트의 Claude)은 6단계에서 볼트 폴더 신뢰를 수락한 뒤 쓴다 — 대화창은 신뢰 창을 띄우지 못해, 그 전에는 허용 규칙과 플러그인 스킬(수집 창·배포판 받기·모듈 점검·자체 절전)이 빠진 채 돈다(바깥 설정 점검의 «볼트 폴더 신뢰» 줄이 알린다).
 6. 폴더에서 `claude` 실행(윈도 11 기본 «터미널» = Windows Terminal 에서 — 영어 윈도의 옛 «Windows PowerShell» 창은 한글을 빈칸으로 그린다 · 윈도 10 이면 Microsoft Store 에서 «Windows Terminal») → 트러스트 수락(«Yes, proceed») → `/login` 으로 Claude 구독 계정 로그인(API 키 환경 변수는 두지 않는다).
