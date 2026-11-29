@@ -6,6 +6,7 @@
 ".claude/settings.json": {
 "01195405fa52": "2c3387f091724367",
 "2e0af4cdf2a7": "515fc92ace11837b",
+"364be845b03d": "98c7a1ac7dd39466",
 "3ee6713575f4": "74369bce1bcc9d66",
 "4e787d83d1ce": "3d28eea85fd67b68",
 "674772349c4f": "4826db4e63f0943e",
@@ -90,6 +91,7 @@
 "5912284f32bf": "1f4cacd5d74c212e",
 "803533a53d09": "ed004971112472ac",
 "910485bb0765": "76b434d108cc2c8e",
+"c2e3bbec7109": "1623655495b56c6f",
 "dbdfc23355fe": "92e6f31e1b90dea3",
 "e137f145defb": "9fc12cce1a642d66",
 "e2aed39e6079": "3f4b230e7e7861db",
@@ -289,6 +291,7 @@
 ".claude/skills/dist-sync/ship.json": {
 "012744975a0c": "e4b808b59f35dfd6",
 "12589c0bf00c": "3270ca21a6284d07",
+"17e659966de1": "a386029fdafe5558",
 "45ba403eb04d": "221426985b2cb1fb",
 "4ac3824a5d96": "fff9b7f12c4886ce",
 "4e8bd0860602": "263b3194f10b00ef",
@@ -681,6 +684,9 @@
 "2efd30d03a43": "0737f0e5ed2b8934",
 "3f45e7d51000": "5abd40df76fb5482"
 },
+"3_시스템/_eval/collect_desk_empty_view_check.mjs": {
+"6476d75cdafd": "1de9531b701adf7c"
+},
 "3_시스템/_eval/collect_desk_set_view_check.mjs": {
 "2074bc80e426": "1207c9a981a9a320",
 "4631f4cff9a5": "339db30d12feea9e",
@@ -704,6 +710,7 @@
 "7239a8fb0f93": "0af2f3b6f94806b6",
 "7a68930605ca": "ef22e23c918940dc",
 "c9ab4ee857d1": "07189a0a794c98ed",
+"d4a22e11f5eb": "a0cfb3473fa99577",
 "d79a65b75247": "eaf8b4bbb5517aae",
 "dbc50edcd49d": "ade6d972baca834c",
 "e26007c27caf": "f39e5a2a32ca91f0",
@@ -2101,6 +2108,6 @@
 "ee6ae77ae203": "d168445d9c0c3e26"
 }
 },
-"rev": "f5f2e08bc35a",
+"rev": "d1fe020e6607",
 "schema": 1
 }
