@@ -93,7 +93,8 @@ $optPs = Join-Path $PSScriptRoot 'options-level.ps1'
 if (Test-Path $optPs) { . $optPs; $semantic = Get-OptionLevel $vault 'search.reindex' }
 if ((Test-Path $searchPy) -and $semantic -ne 'off') {
     $env:BRAIN_AUTO = '1'
-    Start-Process -FilePath 'py' -ArgumentList '-3', $searchPy, '--reindex' -WindowStyle Hidden -ErrorAction SilentlyContinue
+    # 낮은 우선(BELOWNORMAL) · 인자 한 줄 + 따옴표(볼트 경로 빈칸) — session-end 와 같은 꼴(11-29)
+    Start-Process -FilePath $env:ComSpec -ArgumentList ('/d /c start "" /BELOWNORMAL /B py -3 "' + $searchPy + '" --reindex') -WindowStyle Hidden -ErrorAction SilentlyContinue
 }
 
 # 4. 원격 push — 밀린 커밋을 디태치로(셧다운이 SessionEnd를 kill해도 다음 세션 시작 때 push · 기다리지 않음 · 동기 때 2~3초).

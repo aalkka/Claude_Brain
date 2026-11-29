@@ -81,5 +81,7 @@ $optPs = Join-Path $PSScriptRoot 'options-level.ps1'
 if (Test-Path $optPs) { . $optPs; $semantic = Get-OptionLevel $vault 'search.reindex' }
 if ((Test-Path $searchPy) -and $semantic -ne 'off') {
     $env:BRAIN_AUTO = '1'
-    Start-Process -FilePath 'py' -ArgumentList '-3', $searchPy, '--reindex', '--link-write' -WindowStyle Hidden -ErrorAction SilentlyContinue
+    # 낮은 우선(BELOWNORMAL)으로 — 새 볼트 첫 종료의 전체 임베딩이 Normal 로 돌면 PC·폰 서버가 느려진다(11-29 실측 응답 10~190초) · 자식 python 도 이어받음(cmd start)
+    # 인자는 한 줄 + 따옴표 — Start-Process 는 배열을 따옴표 없이 이어 붙여 볼트 경로에 빈칸이 있으면 search.py 를 못 찾는다
+    Start-Process -FilePath $env:ComSpec -ArgumentList ('/d /c start "" /BELOWNORMAL /B py -3 "' + $searchPy + '" --reindex --link-write') -WindowStyle Hidden -ErrorAction SilentlyContinue
 }
