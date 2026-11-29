@@ -248,7 +248,8 @@
 "fa70db9bbb9a": "037325ab0cd6630f"
 },
 ".claude/skills/dist-sync/scripts/extract.py": {
-"ba4a16a34616": "6dbe7129de500f39"
+"ba4a16a34616": "6dbe7129de500f39",
+"dc02cfbdbc72": "4bd7b9e181500aaf"
 },
 ".claude/skills/dist-sync/scripts/login_check.py": {
 "2ab8252383e1": "b933cc98421ea90d"
@@ -2100,6 +2101,6 @@
 "ee6ae77ae203": "d168445d9c0c3e26"
 }
 },
-"rev": "2bec264c4d2d",
+"rev": "f5f2e08bc35a",
 "schema": 1
 }
