@@ -55,6 +55,11 @@ def plan(vault):
         picked[rel] = p
     for rel, p in dd.seed_store(vault).items():
         picked[rel] = p          # 저장소 판이 같은 자리 볼트 판보다 앞선다
+    # 끝 검사(11-30): ship.json «본체» 기능에 적힌 파일이 볼트에 있는데 안 뽑히면 멈춘다 — ack «자리째»와 엇갈려 본체 파일 둘이 공개판에서 빠졌다(열여섯째)
+    miss = sorted(x for x, feat in (ship or {}).items() if feat.startswith("본체") and not x.endswith("/")
+                  and os.path.isfile(os.path.join(vault, *x.split("/"))) and x not in picked)
+    if miss:
+        raise SystemExit("ship.json 본체인데 투영에서 빠짐 %d — %s (ack «자리째»와 엇갈리면 ack 쪽을 고친다)" % (len(miss), " · ".join(miss[:8])))
     return picked, left
 
 
