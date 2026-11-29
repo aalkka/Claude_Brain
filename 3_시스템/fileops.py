@@ -89,7 +89,7 @@ SCHEME = re.compile(r"^[A-Za-z][\w+.-]*:")
 
 LABEL = {"mv": "옮김", "rename": "이름 바꿈", "rm": "지움(휴지통)", "restore": "되살림", "cp": "들임",
          "mkdir": "폴더 만듦", "rmdir": "빈 폴더 치움", "archive": "보관 표시", "unarchive": "보관 풂", "purge": "영구 삭제",
-         "out": "볼트 밖으로"}
+         "out": "볼트 밖으로", "topic": "주제 붙임", "untopic": "주제 뗌"}
 
 
 class Stop(Exception):
@@ -1177,6 +1177,51 @@ def op_archive(ctx, path, why):
     return set_status(ctx, r, "archived", why, "archive")
 
 
+def set_topic(ctx, r, value, why, op, by_undo=None):
+    """머리의 «주제:» 한 칸만 바꾼다(본문·다른 칸 그대로) — 주제 추천(topic_suggest.py)이 쓴다.
+    value None = 칸을 뺌(붙이기 전에 칸이 없었을 때의 되돌리기) · 장부 prev = 옛 값 · had = 칸이 있었는지(0/1)."""
+    a = ctx.abs(r)
+    text, bom = read_text(a)
+    m = FM.match(text)
+    if not m:
+        raise Stop("프론트매터 없음: %s" % r)
+    body = m.group(2)
+    sm = re.search(r"^주제:[ \t]*([^\r\n]*)", body, re.M)
+    prev = sm.group(1).strip() if sm else None
+    had = bool(sm)
+    if (value is None and not had) or (value is not None and had and prev == value):
+        print("  · 이미 주제 %s: %s" % (value or "없음", r))
+        return None
+    if value is None:
+        s, e2 = sm.start(), sm.end()
+        if body[e2:e2 + 2] == "\r\n" or body[e2:e2 + 1] == "\n":
+            e2 += 2 if body[e2:e2 + 2] == "\r\n" else 1   # 그 줄의 줄바꿈까지
+        elif s > 0 and body[s - 1] == "\n":
+            s -= 1                      # 마지막 줄이면 앞 줄바꿈
+        body = body[:s] + body[e2:]
+    elif sm:
+        body = body[:sm.start()] + "주제: " + value + body[sm.end():]
+    else:
+        body = body + ("\r\n" if "\r\n" in body else "\n") + "주제: " + value
+    body = re.sub(r"^updated:.*$", "updated: " + now().strftime("%Y-%m-%d"), body, count=1, flags=re.M)
+    if ctx.dry:
+        print("미리 보기 · %s %s (주제 %s → %s)" % (LABEL[op], r, prev or "없음", value or "없음"))
+        return None
+    write_text(a, m.group(1) + body + m.group(3) + text[m.end():], bom)
+    print("%s %s (주제 %s → %s)" % (LABEL[op], r, prev or "없음", value or "없음"))
+    return ctx.add(op, src=r, prev=prev, had=1 if had else 0, to=value, why=why, undo_of=by_undo)
+
+
+def op_topic(ctx, path, name, why):
+    r, a = to_rel(ctx, path)
+    guard(r)
+    if not r.lower().endswith(".md") or not os.path.isfile(a):
+        raise Stop("md 노트가 아님: %s" % r)
+    if not name.strip():
+        raise Stop("주제 이름이 비었음")
+    return set_topic(ctx, r, name.strip(), why, "topic")
+
+
 # ── 장부 읽기 ─────────────────────────────────────────────────────────────
 
 def load_events(ctx):
@@ -1291,6 +1336,9 @@ def op_undo(ctx, key):
                 r = None
         elif op in ("archive", "unarchive"):
             r = set_status(ctx, e["src"], e.get("prev") or "active", "되돌리기 " + e["id"], "unarchive", by_undo=e["id"])
+        elif op == "topic":             # 주제 추천 붙이기 되돌리기 — 옛 값으로(칸이 없었으면 칸을 뺌 · 빈 칸이었으면 빈 칸)
+            back = e.get("prev") if e.get("prev") is not None else ("" if e.get("had") else None)
+            r = set_topic(ctx, e["src"], back, "되돌리기 " + e["id"], "untopic", by_undo=e["id"])
         else:
             print("  · 되돌릴 수 없는 행위: %s %s" % (op, e["id"]))
             r = None
@@ -1668,6 +1716,8 @@ def main(argv=None):
     p.add_argument("path"); p.add_argument("--why")
     p = sp.add_parser("archive", help="status: archived")
     p.add_argument("path"); p.add_argument("--why", default="")
+    p = sp.add_parser("topic", help="머리 «주제:» 붙이기(되돌리기 = undo)")
+    p.add_argument("path"); p.add_argument("name"); p.add_argument("--why", default="")
     p = sp.add_parser("plan", help="여러 행위를 한 묶음으로")
     p.add_argument("file"); p.add_argument("--apply", action="store_true")
     p = sp.add_parser("migrate", help="밀린 이전(3_시스템/migrations)")
@@ -1720,6 +1770,8 @@ def main(argv=None):
             op_mkdir(ctx, a.path, a.why)
         elif c == "archive":
             op_archive(ctx, a.path, a.why)
+        elif c == "topic":
+            op_topic(ctx, a.path, a.name, a.why)
         elif c == "plan":
             op_plan(ctx, a.file, a.apply)
         elif c == "migrate":

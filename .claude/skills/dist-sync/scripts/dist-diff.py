@@ -89,6 +89,43 @@ SEED = [
 # 개인 태그의 칠(태그 사전 «칠» → tag.py paint 가 만드는 스니펫)은 여기 적지 않는다 — 사용자마다 자기 볼트에서 만든다.
 SEED_SNIPPETS = [".obsidian/snippets/canvas-card-properties.css", ".obsidian/snippets/source-index.css"]  # mf:allow-path
 SEED += SEED_SNIPPETS
+# 씨앗 저장소(안 A · 11-29) — 배포판에 실을 씨앗·빈 틀의 원본. 볼트의 씨앗 자리에는 사용자 항목이 들어 있어 그대로 못 싣는다.
+# 자리 = seed/<배포판 경로> · git 이 규칙으로 읽는 이름(.gitignore·.gitattributes)은 «.seed» 를 붙여 둔다(볼트 저장소 안에서 먹지 않게).
+# 이 폴더 자체는 싣지 않는다(층 = 제외) — 뽑기(extract.py)가 제자리에 넣고, dist-check 는 볼트 씨앗이 이 판보다 앞서면 «씨앗 낡음»을 낸다.
+SEED_STORE = ".claude/skills/dist-sync/seed/"  # mf:allow-path
+SEED_SUFFIX = ".seed"
+SECT_SUFFIX = ".sect"   # <경로>.sect = 그 파일의 한 절(첫 줄 «## <머리>») — 뽑기가 볼트 판의 같은 머리 절만 이것으로 바꾼다(CLAUDE.md §0)
+GIT_NAMES = (".gitignore", ".gitattributes", ".gitmodules")
+
+
+def seed_store(root):
+    """{배포판 경로: 씨앗 파일 절대 경로} — 씨앗 저장소(없으면 {})."""
+    base = os.path.join(root, *SEED_STORE.rstrip("/").split("/"))
+    out = {}
+    for dp, dns, fns in os.walk(base):
+        for fn in fns:
+            if fn.endswith(SECT_SUFFIX):
+                continue
+            rel = os.path.relpath(os.path.join(dp, fn), base).replace("\\", "/")
+            head, _, name = rel.rpartition("/")
+            if name.endswith(SEED_SUFFIX) and name[:-len(SEED_SUFFIX)] in GIT_NAMES:
+                rel = (head + "/" if head else "") + name[:-len(SEED_SUFFIX)]
+            out[rel] = os.path.join(dp, fn)
+    return out
+
+
+def seed_sections(root):
+    """{배포판 경로: 절 파일} — 씨앗 저장소의 «<경로>.sect»."""
+    base = os.path.join(root, *SEED_STORE.rstrip("/").split("/"))
+    out = {}
+    for dp, dns, fns in os.walk(base):
+        for fn in fns:
+            if fn.endswith(SECT_SUFFIX):
+                rel = os.path.relpath(os.path.join(dp, fn), base).replace("\\", "/")
+                out[rel[:-len(SECT_SUFFIX)]] = os.path.join(dp, fn)
+    return out
+
+
 # CLAUDE.md 는 단독 층 — §0(개인) + 나머지(코어)가 한 파일이다.
 # 경로 «세그먼트» 제외 — 글로브는 중첩 경로를 못 잡는다.
 #   DoD 검증(2026-09-12)에서 `.claude/skills/*/scripts/__pycache__/*.pyc` 가 새어 들어왔고
@@ -334,6 +371,8 @@ def layer(rel):
     segs = p.split("/")
     if PERSONAL_PART in segs[:-1]:       # 기능 옆 개인화 파트(분리 꼴 · incident-2026-11-22) — 어느 층 안에 있어도 싣지 않는다
         return "개인"
+    if p.startswith(SEED_STORE):           # 씨앗 저장소 — 뽑기가 제자리에 넣는다(이 자리로는 안 실음)
+        return "제외"
     for d in DIST_PLUGINS:
         if p.startswith(d):
             if p.endswith(EXCLUDE_EXT):

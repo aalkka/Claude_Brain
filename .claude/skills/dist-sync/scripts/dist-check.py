@@ -135,22 +135,33 @@ def seed_key(rel, p):
     return "머리:" + hashlib.sha256("\n".join(head).encode("utf-8")).hexdigest()[:12]
 
 
+STALE = "씨앗 낡음"
+
+
 def blind(A, B, ack, T):
-    """층 규칙이 안 보는 자리 — 배포판에 손으로 넣은 옵시디언 설정 · 스니펫 · 새 플러그인 · 씨앗 머리말 · 시스템 문서."""
+    """층 규칙이 안 보는 자리 — 배포판에 손으로 넣은 옵시디언 설정 · 스니펫 · 새 플러그인 · 씨앗 머리말 · 시스템 문서.
+    씨앗 저장소(dist-diff.SEED_STORE)에 그 자리 판이 있으면 배포판 대신 그것과 견준다 — 다르면 «씨앗 낡음»(볼트가 앞섬 · 저장소 판을 고칠 차례)."""
     out = []
+    store = dd.seed_store(A)
 
     def row(rel, what, p, t=None):
+        if rel in store:
+            what = "%s — %s(볼트 판 ≠ 씨앗 저장소 판)" % (STALE, what)
         out.append({"path": rel, "what": what, "vault": stamp(os.path.getmtime(p)), "dist": stamp(t)})
+
+    def other(rel):
+        return store.get(rel) or os.path.join(B, *rel.split("/"))
 
     ob = os.path.join(B, OBS)
     for f in sorted(os.listdir(ob)) if os.path.isdir(ob) else []:
-        rel, pa, pb = OBS + "/" + f, os.path.join(A, OBS, f), os.path.join(ob, f)
+        rel, pa = OBS + "/" + f, os.path.join(A, OBS, f)
+        pb = other(rel)
         if os.path.isfile(pa) and os.path.isfile(pb) and dd.sha(pa) != dd.sha(pb) and not acked(ack, rel, dd.sha(pa)):
             row(rel, "옵시디언 설정 다름", pa, T.get(rel))
     sd = os.path.join(A, *SNIP.rstrip("/").split("/"))
     for f in sorted(os.listdir(sd)) if os.path.isdir(sd) else []:
         rel = SNIP + f
-        pa, pb = os.path.join(sd, f), os.path.join(B, *rel.split("/"))
+        pa, pb = os.path.join(sd, f), other(rel)
         if f.endswith(".css") and dd.sha(pa) != dd.sha(pb) and not acked(ack, rel, dd.sha(pa)):
             row(rel, "스니펫 고침" if os.path.isfile(pb) else "새 스니펫", pa, T.get(rel))
     pd = os.path.join(A, *PLUG.rstrip("/").split("/"))
@@ -160,7 +171,7 @@ def blind(A, B, ack, T):
         if pid not in ours and os.path.isfile(man) and not acked(ack, rel, "플러그인"):
             row(rel, "새 플러그인", man)
     for rel in dd.SEED:
-        pa, pb = os.path.join(A, *rel.split("/")), os.path.join(B, *rel.split("/"))
+        pa, pb = os.path.join(A, *rel.split("/")), other(rel)
         if not (os.path.isfile(pa) and os.path.isfile(pb)):
             continue          # 배포판에 없는 씨앗은 publish 가 넣는다
         k = seed_key(rel, pa)
@@ -949,6 +960,10 @@ def todo(r):
     return " · ".join(t)
 
 
+def stale(r):
+    return sum(1 for x in r.get("unsynced", []) if str(x.get("what", "")).startswith(STALE))
+
+
 def summary(r):
     """건강 줄 한 줄 — 무엇이 몇 건 · 할 일."""
     if not r.get("dist"):
@@ -960,7 +975,7 @@ def summary(r):
     parts = [("정할 것", len(r.get("undecided", []))), ("빼기 후보", len(r.get("drops", []))),
              ("없는 것을 가리킴", len(r.get("pointers", []))), ("배포 목록 잘못", len((r.get("ship") or {}).get("잘못", []))),
              ("만드는 길 없는 개인 파일", len(r.get("make") or [])), ("층 어긋남", len(r.get("layer_gaps", []))),
-             ("안 올린 고침", len(r["unsynced"])), ("커밋 안 함", len(r["uncommitted"])),
+             ("씨앗 낡음", stale(r)), ("안 올린 고침", len(r["unsynced"]) - stale(r)), ("커밋 안 함", len(r["uncommitted"])),
              ("push 안 함", len(r["unpushed"])), ("받을 것", len(r["remote_only"])),
              ("안내 없는 바깥 설정", len(r.get("external", []))), ("모듈 계약 어긋남", len(r.get("contracts", []))),
              ("배포판에 남은 개인 값", len(r.get("leaks", []))), ("올릴 커밋의 개인 값", pending_leaks(r))]

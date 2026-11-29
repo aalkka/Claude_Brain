@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""코어 게이트 앞단 — PreToolUse(Edit|Write|Bash|PowerShell) 고침안(11-06 perf-system).
+"""코어 게이트 앞단 — PreToolUse(Edit|Write|Bash|PowerShell) 고침안(11-06).
 
 왜: core-gate.ps1 은 호출의 대부분(코어와 무관)을 정규식 몇 개로 바로 통과시키는데, 그 판정에 앞서
 PowerShell 5.1 기동만 0.44초가 든다(11-06 실측 · 평소 경로 0.53초 · 14일 게이트 대상 22,659회 ≈ 3.3시간 대기).
@@ -10,7 +10,7 @@ PowerShell 5.1 기동만 0.44초가 든다(11-06 실측 · 평소 경로 0.53초
 정규식은 PS 판과 같게 옮기고 대소문자를 가리지 않는다(PS -match 기본). 어긋날 여지가 있는 곳은 넓게(넘기는 쪽으로) 잡는다.
 어떤 예외든 게이트로 넘긴다(앞단 고장이 게이트를 끄지 않게).
 
-v2(11-06 perf-system-2 · 치명 경우 대조 뒤):
+v2(11-06 · 치명 경우 대조 뒤):
   · OBS·INSTALL 끝의 \\b 를 뺐다 — .NET 과 파이썬의 «글자» 범위가 달라(파이썬은 ²·① 같은 숫자 기호도 글자) PS 는 잡고
     앞단은 놓치는 꼴이 생겼다(`obsidian eval²`). \\b 를 빼면 앞단이 PS 의 넓은 쪽을 늘 덮는다(더 넘길 뿐).
   · PS 판정이 TIMEOUT 초 안에 안 끝나면 막는다(종료 2 + 까닭). 지금 PS 판은 Claude Code 시간 제한에 걸리면 통과다.
@@ -100,6 +100,22 @@ def broken(raw, why):
 EDIT_TOOLS = ("edit", "write", "multiedit")
 
 
+def _who():
+    """호칭 — 개인화 파트(hooks/personal/values.json «호칭» · 배포판에 안 실림) · 없거나 깨지면 «사용자»."""
+    import json
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "personal", "values.json"), encoding="utf-8") as f:
+            return str(json.load(f).get("호칭") or "사용자")
+    except (OSError, ValueError, AttributeError):
+        return "사용자"
+
+
+def _josa(w):
+    """주격 조사 — 끝 글자에 받침이 있으면 «이», 없으면 «가»(한글이 아니면 «이»)."""
+    c = ord(w[-1]) if w else 0
+    return ("가" if (c - 0xAC00) % 28 == 0 else "이") if 0xAC00 <= c <= 0xD7A3 else "이"
+
+
 def phone_lock(s):
     """폰·탭이 고치는 중인 노트(11-17 사용자 «모바일에서 수정 중이라면 다른 기기에서의 수정을 막고») — Claude 의 Edit·Write 를 막을 까닭 · 아니면 None.
     값싼 1차 = 서버가 쓰는 locks.json(없거나 그 노트가 없으면 바로 통과 · 파일 하나 읽기). 걸리면 서버(/v1/locks)에 다시 물어
@@ -147,9 +163,10 @@ def phone_lock(s):
     if not live:
         return None
     x = live[0]
-    return ("⛔ 사용자가 {}에서 이 노트({})를 고치는 중이라 Edit·Write 를 막았다 · 약 {}초 뒤 풀림(마지막 입력 뒤 {}초 · 닫거나 앱을 내리면 바로). "
+    who = _who()
+    return ("⛔ {}{} {}에서 이 노트({})를 고치는 중이라 Edit·Write 를 막았다 · 약 {}초 뒤 풀림(마지막 입력 뒤 {}초 · 닫거나 앱을 내리면 바로). "
             "기다렸다가 다시 하거나 다른 일부터 한다. 폰 입력을 덮지 않게 Bash·대본으로 우회하지 않는다."
-            .format(x.get("label") or "폰", rel, x.get("left", "?"), got.get("ttl", "?")))
+            .format(who, _josa(who), x.get("label") or "폰", rel, x.get("left", "?"), got.get("ttl", "?")))
 
 
 def main():

@@ -15,7 +15,9 @@
   (훅·커밋 = 파일마다 (꼴, 값) 수를 고치기 전·뒤로 셈 · --diff·--file = 추가된 줄 · --tree = 모든 줄).
 
 꼴 = dist-diff.dist_rules(내장 + 볼트 전용 + 자동 꼴) + 지식에서 찾는 꼴(이 대본):
-  노트 제목·별칭(지식·작업 칸) · 주제 이름·별칭 · 일정 제목(과목 칸·할 일 글) · 수집 칸 파일·폴더 이름.
+  노트 제목·별칭(지식·작업 칸) · 주제 이름·별칭 · 일정 제목(과목 칸·할 일 글) · 수집 칸 파일·폴더 이름 ·
+  장학·기관 이름(위 이름들의 «…재단»·«…장학» 앞말) · 태그 사전(견본 사전에 없는 것) · 배움·생활 노트 태그(코드의 따옴표 값만) ·
+  세션 이름(빅보스 run·일꾼 · 숫자 든 것). 장학·기관·태그 사전 값은 두 글자부터 · 앞에 한글이 붙은 자리는 안 잡는다.
   흔한 말은 거른다: 짧은 말 · 볼트가 싣는 이름(모듈·스킬·추적 파일) · 흔한 낱말 표 · 허용 목록(leak-allow.txt).
   지식 꼴은 개인 층(git 밖)에 사람이 읽을 수 있게 적는다 — 빼려면 leak-allow.txt 에 그 값.
 대상 = 제품 경로만: .claude/skills/** · 배포 목록(ship.json)에 실린 3_시스템 코어 · 개인 설정에 적은 저장소.
@@ -64,6 +66,19 @@ COMMON = {
 KO = re.compile(r"[가-힣]")
 DATE_HEAD = re.compile(r"^\d{4}-\d{2}-\d{2}[ _-]*")
 NUMBERED = re.compile(r"[A-Za-z]{1,8}[\d._-]+")    # chap19 · lec03 · hw2-1 — 장·강 번호 꼴은 어느 교재·강의에나 있는 이름
+# 개인 층의 이름 목록 — 짧아도 사람이 고른 이름이라 꼴로 쓴다(앞에 한글이 붙지 않은 자리만 · «기관정보» 안의 두 글자는 안 잡음)
+TAG_DICT = os.path.join("3_시스템", "sort", "태그", "사전.json")   # mf:allow-path  (sort 기능의 개인 층 — 태그 사전)
+TAG_EX = os.path.join("3_시스템", "sort-examples", "태그", "사전.json")   # 배포판 빈 틀(견본) — 여기 있는 이름은 제품 낱말
+BB_RUNS = os.path.join("3_시스템", "_index", "bigboss")            # mf:allow-path  (bigboss 기능의 개인 층 — run·일꾼 이름)
+ORG = re.compile(r"(?<![가-힣])([가-힣]{2,6}?)(?:장학재단|장학회|장학금|장학생|재단|장학)")   # «<이름>재단» · «<이름>장학» 의 이름
+ORG_COMMON = {   # 장학·재단 앞에 오는 흔한 말(종류·주체) — 이름이 아님
+    "국가", "근로", "교내", "교외", "성적", "우수", "신규", "학업", "연구", "복지", "가계", "지역", "특별", "생활", "대학", "학교",
+    "학과", "학부", "기타", "일반", "추천", "인재", "선발", "면학", "등록", "생계", "기초", "외부", "공공", "기업", "민간", "해외",
+    "국외", "국내", "재학", "신입", "학생", "보훈", "다자녀", "희망", "미래", "한국", "대학원", "장학", "교육", "문화", "사회",
+}
+SESSION = re.compile(r"(?=[^\d]*\d)[A-Za-z][A-Za-z0-9_-]{3,}")   # 일꾼·run 이름 — 글자로 시작 · 숫자가 든 4자 이상(«night» 같은 낱말은 흔한 말)
+EDGE = ("장학·기관 이름", "태그 사전")                            # 짧은 값이 드는 갈래 — 앞 한글 경계를 본다
+QTAG = "태그(코드 값)"                                            # 따옴표 안 값만 보는 갈래
 SCHED = re.compile(r"^- \[[ xX]\] \d{4}-\d{2}-\d{2}(?: \([^)]*\))?(?: \d{1,2}:\d{2}(?:~\d{1,2}:\d{2})?)? *(.*)$")
 
 
@@ -93,27 +108,35 @@ def norm(p):
 
 # ── 지식에서 찾는 꼴 ─────────────────────────────────────────────
 
-def _frontmatter(path):
+def _fm_list(fm, key):
+    m = re.search(r"^%s:\s*\[(.*?)\]\s*$" % key, fm, re.M)
+    if m:
+        return [x.strip().strip("\"'") for x in m.group(1).split(",") if x.strip()]
+    m = re.search(r"^%s:\s*\n((?:\s+-\s.*\n?)+)" % key, fm, re.M)
+    if m:
+        return [re.sub(r"^\s+-\s*", "", x).strip().strip("\"'") for x in m.group(1).splitlines()]
+    m = re.search(r"^%s:[ \t]*([^\[\s].*?)\s*$" % key, fm, re.M)
+    return [m.group(1).strip("\"'")] if m else []
+
+
+def _frontmatter(path, tags=False):
+    """(제목, 별칭) · tags=True 면 (제목, 별칭, 태그)."""
+    empty = ("", [], []) if tags else ("", [])
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
             head = f.read(4096)
     except OSError:
-        return "", []
+        return empty
     if not head.startswith("---"):
-        return "", []
+        return empty
     end = head.find("\n---", 3)
     fm = head[3:end] if end > 0 else ""
     t = re.search(r"^title:\s*(.+?)\s*$", fm, re.M)
     title = t.group(1).strip("\"'") if t else ""
-    al = []
-    m = re.search(r"^aliases:\s*\[(.*?)\]\s*$", fm, re.M)
-    if m:
-        al = [x.strip().strip("\"'") for x in m.group(1).split(",")]
-    else:
-        m = re.search(r"^aliases:\s*\n((?:\s+-\s.*\n?)+)", fm, re.M)
-        if m:
-            al = [re.sub(r"^\s+-\s*", "", x).strip().strip("\"'") for x in m.group(1).splitlines()]
-    return title, [a for a in al if a]
+    al = [a for a in _fm_list(fm, "aliases") if a]
+    if not tags:
+        return title, al
+    return title, al, [t.lstrip("#") for t in _fm_list(fm, "tags") if t.strip("#")]
 
 
 def keep(s, allow, shipped, short_ok=False):
@@ -147,12 +170,22 @@ def knowledge_values(vault, allow, shipped, skip=()):
     fixed = {v for v in rmap.values() if isinstance(v, str) and v.endswith(".md")}
     skip = skip + (roles.path("schedule", vault=vault).strip("/") + "/",)
 
+    def name(v, lab):
+        """사람이 고른 짧은 이름(장학·기관 · 태그 사전) — 흔한 말·싣는 이름·허용 값만 뺀다."""
+        k = v.lower()
+        if len(v) >= 2 and k not in allow and k not in COMMON and v not in ORG_COMMON and k.replace("_", "-") not in shipped and v not in out:
+            out[v] = lab
+
     def add(v, lab, short_ok=False):
         v = re.sub(r"\s+", " ", v or "").strip()
+        for m in ORG.finditer(v):
+            name(m.group(1), EDGE[0])
         for cand in {v, DATE_HEAD.sub("", v)}:
             if keep(cand, allow, shipped, short_ok) and cand not in out:
                 out[cand] = lab
 
+    # 배움·생활 노트의 태그 — 태그는 대개 흔한 주제 낱말이라 코드의 따옴표 값(«"태그"») 자리만 본다(코드가 태그 이름을 들고 있는 꼴)
+    life = tuple(norm(roles.abs(r, vault=vault)) for r in ("learn_notes", "life_notes"))
     for role in ("knowledge", "work"):
         base = roles.abs(role, vault=vault)
         for dp, dns, fns in os.walk(base):
@@ -160,10 +193,16 @@ def knowledge_values(vault, allow, shipped, skip=()):
             for fn in fns:
                 if fn.endswith(".md") and not skipped(os.path.join(dp, fn)):
                     add(fn[:-3], "노트 제목·별칭")
-                    title, al = _frontmatter(os.path.join(dp, fn))
+                    title, al, tg = _frontmatter(os.path.join(dp, fn), tags=True)
                     add(title, "노트 제목·별칭")
                     for a in al:
                         add(a, "노트 제목·별칭", short_ok=True)
+                    if norm(dp).startswith(life):
+                        for t in tg:
+                            for part in t.split("/"):
+                                part = part.strip()
+                                if keep(part, allow, shipped, True) and part not in out:
+                                    out[part] = QTAG
     areas = {roles.path(r, vault=vault).rsplit("/", 1)[-1] for r in ("learn_notes", "doing_notes")}
     names = {x.rstrip("/").rsplit("/", 1)[-1] for x in skip}
     for t in roles.topics(vault=vault) or []:
@@ -200,10 +239,38 @@ def knowledge_values(vault, allow, shipped, skip=()):
             add(d, "수집 칸 이름")
         for fn in fns:
             add(os.path.splitext(fn)[0], "수집 칸 이름")
+    # 태그 사전(개인 태그 · 가족 이름) — 짧아도 사람이 정한 태그
+    def tag_names(rel):
+        try:
+            with open(os.path.join(vault, rel), encoding="utf-8") as f:
+                td = json.load(f)
+            return {p.strip().lstrip("#") for t in ((td.get("태그") or {}) if isinstance(td, dict) else ()) for p in str(t).split("/")}
+        except (OSError, ValueError, AttributeError):
+            return set()
+    for t in sorted(tag_names(TAG_DICT) - tag_names(TAG_EX)):
+        name(t, EDGE[1])
+    # 일꾼·run 이름(빅보스 개인 층) — 폴더 이름 · roster · 표시 파일
+    bb = os.path.join(vault, BB_RUNS)
+    for run in (os.listdir(bb) if os.path.isdir(bb) else []):
+        rd = os.path.join(bb, run)
+        if not os.path.isdir(rd):
+            continue
+        names = [run]
+        try:
+            with open(os.path.join(rd, "roster.json"), encoding="utf-8") as f:
+                names += [str(x.get("name") or "") for x in json.load(f).get("sessions") or [] if isinstance(x, dict)]
+        except (OSError, ValueError, AttributeError):
+            pass
+        md = os.path.join(rd, "marks")
+        names += [os.path.splitext(x)[0] for x in (os.listdir(md) if os.path.isdir(md) else [])]
+        for v in names:
+            k = v.lower()
+            if SESSION.fullmatch(v) and k not in allow and k.replace("_", "-") not in shipped and v not in out:
+                out[v] = "세션 이름"
     return sorted(out.items(), key=lambda x: (x[1], x[0]))
 
 
-def _alt(values):
+def _alt(values, edge=False):
     """값 묶음 → 정규식 하나(긴 것 먼저). 영어·숫자 값은 낱말 경계를 본다."""
     vs = sorted(set(values), key=lambda v: (-len(v), v))
     asc = [v for v in vs if not KO.search(v)]
@@ -212,7 +279,7 @@ def _alt(values):
     if asc:
         out.append(r"(?<![A-Za-z0-9_-])(?:" + "|".join(re.escape(v) for v in asc) + r")(?![A-Za-z0-9_-]|\.[A-Za-z])")
     if ko:
-        out.append("(?:" + "|".join(re.escape(v) for v in ko) + ")")
+        out.append(("(?<![가-힣])" if edge else "") + "(?:" + "|".join(re.escape(v) for v in ko) + ")")
     return out
 
 
@@ -235,7 +302,10 @@ def build_rules(vault, refresh=False):
     for v, lab in kv:
         by.setdefault(lab, []).append(v)
     for lab, vs in by.items():
-        rules += [(rx, lab) for rx in _alt(vs)]
+        if lab == QTAG:
+            rules += [("(?<=[\"'])(?:" + "|".join(re.escape(v) for v in sorted(set(vs), key=lambda v: (-len(v), v))) + ")(?=[\"'])", lab)]
+        else:
+            rules += [(rx, lab) for rx in _alt(vs, edge=lab in EDGE)]
     if os.path.isdir(local(vault, "")):
         with open(local(vault, AUTO), "w", encoding="utf-8", newline="\n") as f:
             f.write("# privguard 지식 꼴(개인 층 · 손으로 고치지 않음 — 빼려면 leak-allow.txt 에 값)\n")

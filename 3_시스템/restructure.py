@@ -35,6 +35,15 @@ VAULT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import roles  # noqa: E402
 
+def _personal(key, default=None):
+    """개인화 파트(3_시스템/personal/restructure.json · 배포판에 안 실림) — 없거나 깨지면 default."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "personal", "restructure.json"), encoding="utf-8") as f:
+            return json.load(f).get(key, default)
+    except (OSError, ValueError, AttributeError):
+        return default
+
+
 PY = sys.executable
 OUT_DIR = "3_시스템/_index/restructure"
 # 영역(설계안 §19.2 · 10-31 사용자 확정) — 세 층 공통 둘째 단 · 2_지식에만 기록 · «노트» 같은 남는 칸 없음(못 가르면 사람이 고름)
@@ -51,6 +60,7 @@ TAG_TOPIC = {"여행": "여행", "돈": "돈", "재무": "돈", "주식": "돈",
              "LLM": "컴퓨터·AI", "통찰": "사고·방법", "메타패턴": "사고·방법", "메타": "사고·방법", "학습": "사고·방법",
              "인지과학": "사고·방법", "리서치": "사고·방법"}
 TAG_AREA = {"공부": "배움", "학업": "배움"}       # 여러 주제에 걸친 것 → 영역 바로 아래
+TAG_AREA.update(_personal("TAG_AREA", {}))      # 개인 태그 → 영역(개인화 파트 3_시스템/personal/restructure.json · 없으면 위 둘만)
 FENCE = re.compile(r"```.*?```", re.S)
 INLINE = re.compile(r"`[^`\n]*`")
 WIKI = re.compile(r"!?\[\[([^\[\]|#\n]+)")

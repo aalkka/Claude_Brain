@@ -259,10 +259,10 @@ try:
     FD = os.path.join(T, 'F')
     inbox = os.path.join(FD, 'inbox')
     os.makedirs(inbox)
-    open(os.path.join(inbox, '열역학 과제77.pdf'), 'w').close()
+    open(os.path.join(inbox, '가짜과목 과제77.pdf'), 'w').close()
     led = os.path.join(FD, 'ops.jsonl')
     base = '1_수집/받은함'
-    dests = {'열역학 과제': '1_수집/배움/열역학/과제', '실험 보고서': '1_수집/배움/실험/제출'}
+    dests = {'가짜과목 과제': '1_수집/배움/가짜과목/과제', '실험 보고서': '1_수집/배움/실험/제출'}
     rows, sec = [], [0]
 
     def ts():
@@ -274,11 +274,11 @@ try:
         rows.append({'id': f'mv{len(rows)}', 'ts': ts(), 'op': 'mv', 'by': by, 'src': f'{base}/{name}', 'dst': f'{dst_dir}/{name}'})
 
     for k in range(16):
-        w = '열역학 과제' if k % 2 else '실험 보고서'
+        w = '가짜과목 과제' if k % 2 else '실험 보고서'
         move(f'{w}{k}.pdf', 'claude', dests[w])
     start = rows[-1]['ts'][:19]
     for k in range(16, 28):
-        w = '열역학 과제' if k % 2 else '실험 보고서'
+        w = '가짜과목 과제' if k % 2 else '실험 보고서'
         move(f'{w}{k}.pdf', 'obsidian', dests[w])
 
     def write_led():
@@ -291,15 +291,15 @@ try:
     ok('S6 사람 이동 12 → 연속 ≥ 10 · 통과 + 대기열 한 줄', res['연속'] >= 10 and res['통과'] and len(qlines()) == 1,
        f'맞음 {res["맞음"]} 틀림 {res["틀림"]} 모름 {res["모름"]} 연속 {res["연속"]}')
     ok('S6 Claude 이동은 배움에만(대조 = 사람 12)', res['사람 대조'] == 12 and res['배움 줄'] == 28)
-    ok('S6 지금 받은함 예측(보기만)', res['지금 받은함'] and res['지금 받은함'][0]['예측'] == dests['열역학 과제'], str(res['지금 받은함']))
+    ok('S6 지금 받은함 예측(보기만)', res['지금 받은함'] and res['지금 받은함'][0]['예측'] == dests['가짜과목 과제'], str(res['지금 받은함']))
     res = SI.shadow(ledger=led, base=base, inbox_dir=inbox, index=os.path.join(FD, 'idx'), now=start)
     ok('S6 다시 불러도 새로 잰 것 0 · 대기열 한 줄', res['새로 잰 것'] == 0 and len(qlines()) == 1)
-    move('열역학 과제99.pdf', 'obsidian', dests['실험 보고서'])
+    move('가짜과목 과제99.pdf', 'obsidian', dests['실험 보고서'])
     write_led()
     before = open(led, 'rb').read()
     res = SI.shadow(ledger=led, base=base, inbox_dir=inbox, index=os.path.join(FD, 'idx'), now=start)
     ok('S6 사람이 다른 자리로 → 틀림 · 연속 0 · 최고 그대로', res['연속'] == 0 and res['최고'] >= 10 and res['틀림'] == 1)
-    ok('S6 장부·받은함 안 바뀜(옮기는 코드 없음)', open(led, 'rb').read() == before and os.listdir(inbox) == ['열역학 과제77.pdf'])
+    ok('S6 장부·받은함 안 바뀜(옮기는 코드 없음)', open(led, 'rb').read() == before and os.listdir(inbox) == ['가짜과목 과제77.pdf'])
     # 진짜 장부 재생(읽기만)
     real_led = SI.LEDGER
     m0 = (os.path.getsize(real_led), os.path.getmtime(real_led)) if os.path.exists(real_led) else None   # 새 볼트 = 장부 아직 없음

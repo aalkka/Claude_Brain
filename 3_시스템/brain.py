@@ -512,6 +512,15 @@ def home_data():
         ot = [{k: x[k] for k in ("key", "name", "place", "days")} for x in outside.candidates()]
     except Exception:  # noqa: BLE001 — 홈은 멈추지 않는다
         ot = []
+    try:  # 주제 추천(topic_suggest.py · 기능 단계 topic.suggest) — 주제 없는 노트와 권함 · 담아 둔 것을 바로(다시 셈은 뒤에서)
+        import options
+        if options.level("topic.suggest") == "off":
+            tsg = None
+        else:
+            import topic_suggest
+            tsg = topic_suggest.scan_list(topic_suggest.load(stale_ok=True))
+    except Exception:  # noqa: BLE001 — 홈은 멈추지 않는다
+        tsg = None
     return {"today": today.isoformat(),
             "work": wk,
             "follow": fl,
@@ -522,7 +531,8 @@ def home_data():
             "collect": collect_alerts() + [dict(runs[i], name=acts.get(i, {}).get("name", i)) for i in sorted(runs) if i.startswith("collect.")],
             "trash": trash,
             "ops": tail_jsonl(os.path.join(HERE, "ledger", "ops.jsonl"), 5),
-            "topics": topics}
+            "topics": topics,
+            "topicSuggest": tsg}
 
 
 def collect_alerts():

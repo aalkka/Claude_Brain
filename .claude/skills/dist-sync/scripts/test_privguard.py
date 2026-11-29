@@ -211,6 +211,25 @@ def main():
             check("④ 꼴 생김: " + v, v in vals, str(sorted(vals)))
         check("④ 흔한 말(결과)·짧은 별칭 안 생김", "결과" not in vals and "가짜" not in vals)
         check("④ 날짜·확장자 뺀 값", "2030-01-01 가짜 공지 파일 이름" in vals and "배움" not in vals, str(sorted(vals)))
+
+        # ⑤ 개인 층 이름 목록 — 장학·기관 · 태그 사전 · 배움·생활 태그(코드 값) · 세션 이름
+        write(os.path.join(kv, "1_수집", "배움", "가짜수집폴더", "가짜이름재단_제출서류.pdf"), "x")
+        write(os.path.join(kv, "1_수집", "배움", "가짜수집폴더", "2030 국가장학금 안내.pdf"), "x")
+        write(os.path.join(kv, pg.TAG_DICT), json.dumps({"태그": {"짝꿍": {}, "본보기": {}}}, ensure_ascii=False))
+        write(os.path.join(kv, pg.TAG_EX), json.dumps({"태그": {"본보기": {}}}, ensure_ascii=False))
+        write(os.path.join(kv, "2_지식", "배움", "태그노트.md"), "---\ntitle: 태그노트\ntags: [가짜태그둘, 짧]\n---\n")
+        write(os.path.join(kv, "2_지식", "일", "일노트.md"), "---\ntitle: 일노트\ntags: [일쪽태그하나]\n---\n")
+        write(os.path.join(kv, pg.BB_RUNS, "fake-0101", "roster.json"), json.dumps({"sessions": [{"name": "wkr9x"}, {"name": "night"}]}))
+        vals = dict(pg.knowledge_values(kv, set(), set()))
+        check("⑤ 장학·기관 이름(«…재단» 앞)", vals.get("가짜이름") == "장학·기관 이름" and "국가" not in vals, str(sorted(vals)))
+        check("⑤ 태그 사전(견본 사전 이름은 뺌)", vals.get("짝꿍") == "태그 사전" and "본보기" not in vals, str(sorted(vals)))
+        check("⑤ 배움 태그 = 코드 값 갈래 · 일 쪽·짧은 태그는 안 생김", vals.get("가짜태그둘") == pg.QTAG and "일쪽태그하나" not in vals and "짧" not in vals, str(sorted(vals)))
+        check("⑤ 세션 이름(숫자 든 것만)", vals.get("wkr9x") == "세션 이름" and vals.get("fake-0101") == "세션 이름" and "night" not in vals, str(sorted(vals)))
+        rx_edge = pg.re.compile(pg._alt(["짝꿍"], edge=True)[0])
+        check("⑤ 짧은 이름은 앞 한글 경계", bool(rx_edge.search("11-05 짝꿍 서류")) and not rx_edge.search("내짝꿍"))
+        got = pg.scan([("x.py", 1, 'A = {"가짜태그둘": 1}'), ("x.py", 2, "# 가짜태그둘 은 글")],
+                      [(r"(?<=[\"'])(?:가짜태그둘)(?=[\"'])", pg.QTAG)], set())
+        check("⑤ 태그(코드 값) = 따옴표 안만", [h[1] for h in got] == [1], str(got))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print("\n%s" % ("전부 통과" if not FAIL else "실패 %d: %s" % (len(FAIL), ", ".join(FAIL))))
