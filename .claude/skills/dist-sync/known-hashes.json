@@ -56,12 +56,14 @@
 "92864531f5a4": "de2d0ff8d54096c8",
 "935108da48b3": "cbe398b00d17f44e",
 "a1e6dc8ab40b": "fec5cf4c3e3f6b63",
+"ab5c284c4c0e": "8884d1145dc1b2ba",
 "bb230506d617": "1dae8b9d4b02fcb6",
 "d2277ce29d57": "a629e58dfba34cfb",
 "d92519e02ca4": "6a33c47287ae6289",
 "d95d1bab6ed1": "619af3e67a16702e",
 "d97c8afd49fc": "2a2c73f8227f666f",
 "dbe9a572e7b3": "11579d3705dd3a80",
+"e3093134df2d": "ca2f532b3162258d",
 "e3c8352f90c9": "e26d1fcb5eac08fe",
 "e81422922d26": "6ba054de50efbeb3",
 "eb33373a0076": "38b1f98938ca7e0b"
@@ -277,8 +279,13 @@
 ".claude/skills/dist-sync/ship.json": {
 "012744975a0c": "e4b808b59f35dfd6",
 "12589c0bf00c": "3270ca21a6284d07",
+"45ba403eb04d": "221426985b2cb1fb",
 "4ac3824a5d96": "fff9b7f12c4886ce",
 "4e8bd0860602": "263b3194f10b00ef",
+"62d1c87a97c8": "0bbd407904d1f986",
+"692f7a46dbe8": "bded13134b865652",
+"6c8bef0474bb": "02b4bee14d330272",
+"7fe40d1eb618": "5a81ac4682192bd0",
 "8983e89d4dc3": "5359f05160f2a823",
 "8dac8086b01f": "9fdf2c92338b832c",
 "9d31409066bc": "a0cd0476b0ba6775",
@@ -537,8 +544,10 @@
 "ede48696ebe0": "356c23fe3d7dc563"
 },
 ".claude/skills/sort/SKILL.md": {
+"1f0d038086ec": "a0b08cb8249eab86",
 "2c652483a9dd": "cbbcc79013fcf3b6",
 "33aa9cafa853": "39a9535b893f2fb2",
+"47638098395f": "3f2e64117ea6669b",
 "5b50fac4618f": "6620439f4cdbecb0",
 "afb0fc7a9b78": "98d9d36708e05ba5",
 "ce711818b454": "070273f62202b7c0"
@@ -713,10 +722,14 @@
 "0adf9fb878a4": "64e099ec100374df",
 "0de253efaddd": "2d34782bc5faeae1",
 "10b922a39db8": "cae62f1adfbc0b4a",
+"6c8625b71036": "65a8699a962e3a36",
 "77ffa13326f8": "741a98bf2eec7fb6",
 "8d67427be3bc": "374cd7e8fdd29bf2",
+"8f664397f8a2": "8b838fd67a7f884d",
+"91ec9746259c": "dd3a2661806e666d",
 "923cfd270e21": "2aa6bad903068a09",
 "9727299446fa": "6a4fda564da18c61",
+"b4d6e2955fe9": "57d8a9f9f1f8b3f9",
 "dbf9fb128bf2": "15f0b2b0f6b22b4f"
 },
 "3_시스템/_eval/follow_check.py": {
@@ -839,9 +852,11 @@
 },
 "3_시스템/_eval/sort_batch_quality.py": {
 "519d4c412578": "b5543bbf98ad4134",
+"9e5115cd1317": "daeb39f3da48d0a4",
 "f1180dc9e772": "0fb00fa677dab1c9"
 },
 "3_시스템/_eval/sort_check.py": {
+"aa06fb98a5a1": "b01b37d09e2b7676",
 "c2c3be49e545": "675de83fd27c240f",
 "f60ee34abbe2": "25312792b6517290"
 },
@@ -860,7 +875,8 @@
 "3_시스템/_eval/sort_notice_golden.py": {
 "6276c0faf121": "383e5826b3852c0d",
 "62772cc779c7": "5ac91d18e5f9fe1f",
-"cc39b7f06590": "87ba9ff7800dd644"
+"cc39b7f06590": "87ba9ff7800dd644",
+"e0b73120cf73": "6ae5fa275a3269a4"
 },
 "3_시스템/_eval/stop_inbox_check.py": {
 "352669aa6ba9": "7f589f82336c1ceb",
@@ -1055,10 +1071,12 @@
 },
 "3_시스템/actions.json": {
 "0de9a4f6ccd0": "6e60b53de55cf672",
+"15a52f7dfe27": "5f53b17dc83866a7",
 "36917469dc0d": "fc0c39a3ee2cf8f1",
 "55f1fb41398c": "e2ec56021102acc1",
 "6541fee60400": "c2edf29c10b4d8d5",
 "7c7fb8a761fb": "ce671497eef6d498",
+"adeb1e316a16": "f790f02a6455399d",
 "c7c6ec1fbaf8": "72108c4c6d09238d",
 "e0a696c22262": "8c60d06efacb7957",
 "e2a05540c136": "7fe6c6f1cb6afb02"
@@ -1124,7 +1142,8 @@
 },
 "3_시스템/collect-examples/card-template.md": {
 "9c420602f825": "d1c05b693ca21143",
-"e6b596c719e8": "eb3260c15bc0ab0d"
+"e6b596c719e8": "eb3260c15bc0ab0d",
+"edfbcd633871": "75db796f2c10ef79"
 },
 "3_시스템/collect-examples/units.json": {
 "758a06c0182c": "dafd88ab3976a3bd"
@@ -1280,9 +1299,12 @@
 },
 "3_시스템/filter-learn.py": {
 "0acd373cd1b6": "8f469540c6def6d7",
+"3cb90a7abd8d": "17c39fc7156c5fbf",
 "8163df9e20af": "a61a77f2139d38a4",
+"8fe5ede7714e": "22e25115a123df84",
 "b93b2a3d7fb8": "bedf3713ae5eff8d",
 "c360eb519f5f": "e7d180ff12514865",
+"e39d18cc6674": "ed9e22ddb6ed4a00",
 "f862fbfd0dd7": "5f404d0d0b5ce094"
 },
 "3_시스템/follow.py": {
@@ -1295,13 +1317,18 @@
 },
 "3_시스템/gather/gather.py": {
 "0f5c2d63be73": "b8468d554f01556c",
-"89cf3701dc6e": "dcc43c9120f0ca92"
+"89cf3701dc6e": "dcc43c9120f0ca92",
+"a662286e3ce4": "c7b32ec46c301c39"
 },
 "3_시스템/gather/view.html": {
 "3b107783d447": "f1eab4ab89ed349d",
 "4d94868af1f0": "8513088ced1a93ad",
+"755572ae57ce": "1158c7f6baee407a",
 "8303763c3d79": "3f1918c7632cb1df",
+"88569e845fbe": "3ffc329546fa76b4",
+"8d5458ab118a": "6f9a15e3f0f8e76b",
 "9c5316d44c24": "41b088df255a7d0d",
+"b3b1ffe7daf9": "73ec84ee14020405",
 "b3c25f024536": "812d902505dfa9fe",
 "e306076e6c5d": "566346ecb014f68b"
 },
@@ -1334,9 +1361,12 @@
 "f06b290aae00": "a9fa4bd2d9579efc"
 },
 "3_시스템/hooks/core-gate-front.py": {
+"0100a5419ad4": "b69ec0edea91445b",
 "4016e29ab955": "64806c93086b7bd2",
+"6555c95b800f": "170c9cceada67b63",
 "8de441ece50e": "b0cd8bb637650c75",
 "bc144d4f3a5e": "81c5ec4675876fbb",
+"e62aca4e6379": "0b70a39f1fd7da18",
 "f46fa2f33afb": "67eb8ea99ce3b1ee"
 },
 "3_시스템/hooks/core-gate.ps1": {
@@ -1480,6 +1510,7 @@
 "e42b778bcf82": "0fc700396ef42936"
 },
 "3_시스템/ingest.py": {
+"11fc37880e3f": "cb1adb3a89ae7aa3",
 "755b1f65295a": "a37e5d5789d51b91",
 "93678cad42e5": "0b89fb41fee50b7d",
 "93d76ae1a4b6": "c4ab8919aa3183bc",
@@ -1536,20 +1567,28 @@
 },
 "3_시스템/notice-filter.py": {
 "1bb502295b65": "96f0985d03a4be37",
+"3323ebd35961": "02f875c606115a38",
+"3c741725b5da": "6cbd646fede69bb7",
 "5864ca1cad0b": "62143a6932e2451b",
+"5e9d471cefc1": "b992419ffcd4eba1",
+"5eeb28e44d6a": "6625f710d766c83f",
 "62f90da0d73c": "54e22ab6fa90a336",
 "645ca237d1f5": "732ccfd11965fd9c",
 "941236850f01": "63db4dd0c15c3591",
+"a368a845756a": "9c58fb37a22bb766",
 "a39c8b5b2b99": "4262a8d323cdaab7",
 "a92b7572cf13": "f625968b5edef457",
 "acf2783c84f4": "47727bd141976d27",
+"bd81a3b2477a": "92d5862ac4d7ffd5",
 "cea5b6cc4f1c": "8c15c9666c107280",
+"d0375391598e": "7f47fd319fbab821",
 "db2add254306": "1f310e29d5162c48",
 "df0cf59adf06": "9582c7e95ef344df",
 "e943a4f7cdc1": "e693b3ef99eb8747",
 "edfaea38bea8": "8ee7734d0170c9ad",
 "eefdbc57b073": "0444ff410d88fd51",
-"f2ad6577a248": "00f5d9c281fbce5f"
+"f2ad6577a248": "00f5d9c281fbce5f",
+"f734ded99275": "97ac335aec5fb1e3"
 },
 "3_시스템/nowin.py": {
 "ae04e8f3b725": "63c2f89f2290536e"
@@ -1732,11 +1771,14 @@
 },
 "3_시스템/sort.py": {
 "2b9cb19115ee": "dddde37b15103968",
+"63dc0025d655": "a1fad3d92d6869fa",
+"79cccf99dd04": "490a3185f8fd3b34",
 "d42c5cab241c": "2e7c15d0322a13c9",
 "e7b1faa58a0d": "3bf217ecd30b802c"
 },
 "3_시스템/sort_collect.py": {
 "37c95649a516": "88a6eb33ab4b785a",
+"465ca00be195": "39d394ea8aefe886",
 "639769b9907e": "b4d9028a67463113",
 "e4d286c3b445": "452b7d6980f61fd6"
 },
@@ -1744,6 +1786,7 @@
 "a9948496adc1": "12e9c2236c323a7d"
 },
 "3_시스템/sort_learn.py": {
+"16735695286d": "38c0ed405d986cd7",
 "54453defb4ff": "c24c69a69cfc800d",
 "5a60ece351da": "3be75bf8839fd185",
 "f4c342e039e9": "506310d5a2dd810e"
@@ -1757,6 +1800,7 @@
 "db507822ba91": "d57f57916aca03b1"
 },
 "3_시스템/tag.py": {
+"44b4970ab3f4": "400ac48f79145080",
 "51e2cd08f216": "2c066a76728ea18a",
 "526268c49466": "92b5e0e0a44a57d8",
 "db07e172d7ad": "ecec3480f67d1d4a"
@@ -1826,6 +1870,7 @@
 "84d78ff2587b": "67b9c8bf3c2a2e76",
 "9515b012ef0c": "44a82657068a2875",
 "b8772027f9be": "09877b971abf207a",
+"e0e236dcc3ff": "6c6a4ace7e5e9c6a",
 "fbf31d201173": "ed47718a1221ee33",
 "feaf57ffa65f": "757b2d9ed78c34af"
 },
@@ -1910,7 +1955,9 @@
 "4bb528282b69": "360844b1b01cfbe7",
 "6c702a009ac8": "8f3618282e525216",
 "861f31460484": "13bbfb40b09c6123",
-"d081b0ea6896": "82511d301976d5d0"
+"a22cd98b51c5": "125e177097ea3716",
+"d081b0ea6896": "82511d301976d5d0",
+"d1cc05083e35": "f1362cab57ef09a5"
 },
 "3_시스템/설명서/설명서-문제-해결.md": {
 "6c2bf6a532a9": "409b96becb3e6f55",
@@ -1923,6 +1970,7 @@
 },
 "3_시스템/설명서/설명서-분류와-알림.md": {
 "0688b05c3952": "8e98328f2fb3d15f",
+"0c6a719fa645": "33ab25165c1c3a17",
 "346b075fb285": "d51740308681cc46",
 "9b183a24d9f1": "923315eaf8e39645"
 },
@@ -2027,6 +2075,6 @@
 "ee6ae77ae203": "d168445d9c0c3e26"
 }
 },
-"rev": "e6354170eeaa",
+"rev": "ff0d6e1cd7b6",
 "schema": 1
 }
