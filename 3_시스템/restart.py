@@ -31,6 +31,7 @@ import glob
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -801,7 +802,8 @@ def cmd_status(a):
 
 def task_xml(kind, c):
     """예약 작업 XML(사용자 대화형 · 관리자 불필요) — restart: 매일 at 부터 retry_min 마다 마감까지 · after: 이 사용자 로그온 1분 뒤"""
-    py = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "pyw.exe")
+    # py 실행기 자리 = 모두용 설치면 Windows 폴더 · 나만 설치(python.org 기본)면 %LOCALAPPDATA%\Programs\Python\Launcher — 박으면 예약이 0x80070002(파일 없음)로 실패(11-29 Sandbox S17)
+    py = shutil.which("pyw") or os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "pyw.exe")
     me = os.environ.get("USERDOMAIN", "") + "\\" + os.environ.get("USERNAME", "")
     wake = "false"
     if kind == "restart":

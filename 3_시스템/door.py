@@ -559,7 +559,7 @@ def set_keys(on):
                 pass
         return
     dll = os.path.join(APP, "brain-inbox-menu.dll")
-    pyw = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "pyw.exe")
+    pyw = shutil.which("pyw") or os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "pyw.exe")   # 나만 설치한 py 실행기는 Windows 폴더에 없다(11-29 restart.py 와 같은 빈틈)
     put_key(keys[0].replace("\\\\", "\\"), DisplayName="외부뇌", IconUri=os.path.join(APP, "inbox.png"))
     put_key(keys[1], **{"default": "URL:brainbox", "URL Protocol": ""})
     put_key(keys[1] + r"\shell\open\command", default='"%s" -3 "%s" url "%%1"' % (pyw, os.path.abspath(__file__)))
