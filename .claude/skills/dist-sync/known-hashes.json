@@ -292,6 +292,7 @@
 "012744975a0c": "e4b808b59f35dfd6",
 "12589c0bf00c": "3270ca21a6284d07",
 "17e659966de1": "a386029fdafe5558",
+"33af8c76a19e": "bbfbc259d8812da5",
 "45ba403eb04d": "221426985b2cb1fb",
 "4ac3824a5d96": "fff9b7f12c4886ce",
 "4e8bd0860602": "263b3194f10b00ef",
@@ -805,6 +806,9 @@
 "3_시스템/_eval/mem_check.py": {
 "a03a8858c8c3": "b90ca0e4d57f882d"
 },
+"3_시스템/_eval/netfetch_check.py": {
+"7ae126a9faaa": "062010cf28f1a21c"
+},
 "3_시스템/_eval/notice_filter_other_check.py": {
 "1fa82515f098": "f082a7ef521e2ed5",
 "7e3d95fa8066": "b9785bf00658c9d1",
@@ -1225,6 +1229,7 @@
 "d4cdf4ae928c": "8fa4146118373b61"
 },
 "3_시스템/collect_price.py": {
+"723b9f249e04": "c1b623f82d05dca2",
 "d88c76abccdc": "dcd6d3d52b37a45c",
 "d8e132d9797a": "54a2f811b5a5278b"
 },
@@ -1274,7 +1279,8 @@
 "8e03b0fed827": "0374d6a9c4a486d1",
 "a91bd6268468": "7de1f4491f57ecf6",
 "ad6598199803": "ff329eead0881809",
-"e2c8c74591dd": "55dae4f056510da5"
+"e2c8c74591dd": "55dae4f056510da5",
+"f74642659cd5": "966d118970d8d061"
 },
 "3_시스템/draft.py": {
 "432e4a60b140": "aed2e634838c30ff"
@@ -1368,7 +1374,8 @@
 "f7e7d091159a": "aed4a80872a623d5"
 },
 "3_시스템/holidays.py": {
-"3856a0091741": "eeb08459d717e93c"
+"3856a0091741": "eeb08459d717e93c",
+"9f8038a7872c": "35f9ea93468458d3"
 },
 "3_시스템/hooks/approve/approve.py": {
 "9be020678550": "e95ae5044e5edbd0",
@@ -1593,6 +1600,9 @@
 "8a4007f7a5d1": "d122929f76dff420",
 "a64cb7c56948": "9ce3c23175395fb9",
 "e76a8e742696": "e2e3465e3685198d"
+},
+"3_시스템/netfetch.py": {
+"28ddaed7fbc3": "29be82affc04087f"
 },
 "3_시스템/notice-filter.py": {
 "1bb502295b65": "96f0985d03a4be37",
@@ -1934,6 +1944,7 @@
 "3_시스템/web-collect.py": {
 "001156e0766f": "6357dccff388e6fc",
 "2bd9115001d5": "5b17482ec899f0d4",
+"2e21f9c54012": "c02fca51d824755d",
 "34de88eca043": "ded681fc30be2d8b",
 "4269033994d7": "6c2cb438c50decfc",
 "43c46a8f17cf": "52a51b13b118aa89",
@@ -2108,6 +2119,6 @@
 "ee6ae77ae203": "d168445d9c0c3e26"
 }
 },
-"rev": "d1fe020e6607",
+"rev": "bd455a94f00f",
 "schema": 1
 }
