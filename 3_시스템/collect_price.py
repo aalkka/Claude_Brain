@@ -29,6 +29,11 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+try:  # 새 윈도 인증서 실패 한 번 풀기(11-30 · netfetch · 없으면 urllib 그대로)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from netfetch import urlopen as _urlopen
+except ImportError:
+    _urlopen = urllib.request.urlopen
 
 SYS = os.path.dirname(os.path.abspath(__file__))
 RECIPES = os.path.join(SYS, 'collect', 'price')
@@ -190,7 +195,7 @@ def get(rid, rc, url, headers):
         else:
             req = urllib.request.Request(url, headers=headers, method='GET')
             try:
-                with urllib.request.urlopen(req, timeout=30) as r:
+                with _urlopen(req, timeout=30) as r:
                     code, body, hdr = r.status, r.read(), dict(r.headers)
             except urllib.error.HTTPError as e:
                 code, body, hdr = e.code, e.read() or b'', dict(e.headers or {})

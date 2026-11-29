@@ -57,6 +57,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+try:  # 새 윈도 인증서 실패 한 번 풀기(11-30 · netfetch · 없으면 urllib 그대로)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from netfetch import urlopen as _urlopen
+except ImportError:
+    _urlopen = urllib.request.urlopen
 
 SYS = os.path.dirname(os.path.abspath(__file__))
 VAULT = os.path.dirname(SYS)
@@ -102,7 +107,7 @@ def _open(url):
         time.sleep(wait)
     req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': 'ko'}, method='GET')
     _last[0] = time.time()
-    return urllib.request.urlopen(req, timeout=30)
+    return _urlopen(req, timeout=30)
 
 
 def get(url):

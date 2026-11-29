@@ -33,6 +33,12 @@ import sys
 import time
 import traceback
 from xml.sax.saxutils import escape
+import urllib.request
+try:  # 새 윈도 인증서 실패 한 번 풀기(11-30 · netfetch · 없으면 urllib 그대로)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from netfetch import urlopen as _urlopen
+except ImportError:
+    _urlopen = urllib.request.urlopen
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -614,7 +620,7 @@ def fetch(names, into=None, force=False):
     for n in need:
         tmp = os.path.join(into, n + ".part")
         try:
-            with urllib.request.urlopen(base + n, timeout=30) as r, open(tmp, "wb") as f:
+            with _urlopen(base + n, timeout=30) as r, open(tmp, "wb") as f:
                 shutil.copyfileobj(r, f)
         except (urllib.error.URLError, OSError, ValueError) as e:
             if os.path.exists(tmp):
@@ -665,7 +671,7 @@ def state(probe=True):
         import urllib.request
         base = (os.environ.get("DOOR_RELEASE") or rel.get("주소") or "").rstrip("/") + "/"
         try:
-            urllib.request.urlopen(urllib.request.Request(base + DRIVERS[0], method="HEAD"), timeout=8).close()
+            _urlopen(urllib.request.Request(base + DRIVERS[0], method="HEAD"), timeout=8).close()
         except (urllib.error.URLError, OSError, ValueError) as e:
             print("못 받음(%s) — %s" % (reason_net(e), LATER))
             return 1

@@ -29,6 +29,7 @@
    "3_시스템/_eval/collect_core_check.py",
    "3_시스템/_eval/collect_desk_set_view_check.mjs",
    "3_시스템/_eval/collect_desk_empty_view_check.mjs",
+   "3_시스템/_eval/netfetch_check.py",
    "3_시스템/_eval/collect_desk_sw_check.mjs",
    "3_시스템/_eval/collect_desk_view_check.mjs",
    "3_시스템/_eval/collect_ext_multi_check.py",
@@ -50,6 +51,7 @@
    "3_시스템/notice-filter.py",
    "3_시스템/tutorial/8-수집.md",
    "3_시스템/web-collect.py",
+   "3_시스템/netfetch.py",
    "3_시스템/설명서/설명서-수집.md"
   ],
   "본체 · 모아보기": [

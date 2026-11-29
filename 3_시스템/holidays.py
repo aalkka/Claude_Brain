@@ -19,6 +19,11 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import roles  # noqa: E402
+try:  # 새 윈도 인증서 실패 한 번 풀기(11-30 · netfetch · 없으면 urllib 그대로)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from netfetch import urlopen as _urlopen
+except ImportError:
+    _urlopen = urllib.request.urlopen
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -57,7 +62,7 @@ def parse_ics(text):
 
 def fetch():
     req = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0 BrainHolidays/0.1"})
-    with urllib.request.urlopen(req, timeout=30) as r:
+    with _urlopen(req, timeout=30) as r:
         return r.read(2_000_000).decode("utf-8", "replace")
 
 
