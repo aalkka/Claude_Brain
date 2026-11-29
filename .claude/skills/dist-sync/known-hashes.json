@@ -149,6 +149,7 @@
 "7dc86662f1a4": "a2099a62e0116e73",
 "7eb7ef6bf43b": "1e4f52d258ca5a7b",
 "80c708124ee2": "432a69089e23b799",
+"85bfbe2b9179": "fc814b10446f7c93",
 "86eadc1fa1d4": "7bf6308e5e788134",
 "8d368ae12683": "81e7d940cb99f946",
 "9cfed26a59c0": "1685d0f6f09b25b2",
@@ -240,6 +241,7 @@
 "588d5be321c7": "288d10e10fa1fade",
 "92cc8ee90a63": "bc0dcea1fa6a1498",
 "beaf20a25a0e": "17bc89772321adc5",
+"c93625993682": "2bf047051243c4b2",
 "ccbd497e209d": "d833c50da78890bb",
 "fa70db9bbb9a": "037325ab0cd6630f"
 },
@@ -505,7 +507,8 @@
 "c82d3f3c1ee0": "e5ea76d35eb76eae"
 },
 ".claude/skills/self_sleep/scripts/setup.ps1": {
-"9229a5fdaee2": "ea1fa94da05f92e4"
+"9229a5fdaee2": "ea1fa94da05f92e4",
+"bdfee5e6698c": "64d92cf8c8ce41e1"
 },
 ".claude/skills/self_sleep/scripts/test_self_sleep.py": {
 "481658c6213a": "27739982ef68766b"
@@ -672,6 +675,7 @@
 },
 "3_시스템/_eval/collect_desk_set_view_check.mjs": {
 "2074bc80e426": "1207c9a981a9a320",
+"4631f4cff9a5": "339db30d12feea9e",
 "6e914e6bfca3": "c3454b2d26ee6d50",
 "c4efef0d1fe0": "2ab3ed208ff9a431"
 },
@@ -687,6 +691,7 @@
 "2cea629d4afb": "0d444176bc844bce",
 "377768f18cb1": "e7548798e80e8ffe",
 "5acca793b181": "88b213599612ab22",
+"61e8886d4804": "270fef68eea6902a",
 "6eb63d340b33": "7cf0ecd4c81a7097",
 "7239a8fb0f93": "0af2f3b6f94806b6",
 "7a68930605ca": "ef22e23c918940dc",
@@ -1195,6 +1200,7 @@
 },
 "3_시스템/collect-tick.py": {
 "1bb7e8fa244b": "edb2d45ebed9c973",
+"857964e46724": "5bc2f00db97d53df",
 "92a326f61bab": "049790bb31cf18dd",
 "95592a4e9fb1": "2fa5f38b186a07f0",
 "b78b73b89621": "9432b610f18d181f",
@@ -1542,9 +1548,11 @@
 },
 "3_시스템/inkrender.py": {
 "0d90bd6d5958": "d83d6954375c2c10",
+"2d0b68298393": "7e4781df3dcb4c18",
 "ae3387524447": "06c25d11f1b67855"
 },
 "3_시스템/mdtable.py": {
+"84adaa3e42f9": "cdf117e496b1cf66",
 "9226acb7ebcf": "6e5b0229ece11670",
 "e1b83952d912": "d230cbfe94e1d224"
 },
@@ -1560,6 +1568,7 @@
 "5795de089e8e": "7807fee8d4945047"
 },
 "3_시스템/module_ship.py": {
+"0cbcedc1d2ac": "a5c97c5263d2764b",
 "6399171e54c4": "eb20f4baf8047ad7",
 "8a4007f7a5d1": "d122929f76dff420",
 "a64cb7c56948": "9ce3c23175395fb9",
@@ -1796,6 +1805,7 @@
 "fd211f109e9e": "4350e7ae7fcb5c3d"
 },
 "3_시스템/speed.py": {
+"38751a819243": "5d07c0bd4f123cad",
 "887d6b8fe4b3": "d227fc0c9fbae7b3",
 "db507822ba91": "d57f57916aca03b1"
 },
@@ -2067,6 +2077,7 @@
 "797189d72698": "b7b9f500d0692258",
 "82561a69123a": "d8c9ace8dfce0cfa",
 "825ffe155137": "01916f82a2b09b95",
+"8acee54cb548": "4bdadeee3f277835",
 "8eb97a2da247": "37fb5daf58893a44",
 "9aad8a4854a1": "c793d7e597f37e4b",
 "a0dd5cb999f3": "23253beb6ac68742",
@@ -2075,6 +2086,6 @@
 "ee6ae77ae203": "d168445d9c0c3e26"
 }
 },
-"rev": "ff0d6e1cd7b6",
+"rev": "872b640e5974",
 "schema": 1
 }
