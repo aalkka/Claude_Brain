@@ -266,6 +266,17 @@ def doctor_checks():
             res.append(chk("문서 꾸러미", "warn", "lxml %s — docx 추출이 깨짐 · `py -3 -m pip install \"lxml<6.2\"`" % lv))
     except Exception:  # noqa: BLE001 — lxml 이 없으면(docx 꾸러미 안 깜) 이 줄은 없다
         pass
+    # VC++ 재배포 패키지(x64) — 없으면 검색 모델(torch·onnxruntime)이 «DLL load failed» 로 첫 색인·원본 색인이 멈춘다(11-29 Sandbox 열넷째 S08·S16 · 그때 doctor 는 ✗0 이었다)
+    #   판정 = 바깥 설정 vc-redist «확인» 과 같은 열쇠(HKLM …\VC\Runtimes\x64 · Installed = 1)
+    if os.name == "nt":
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64", 0, winreg.KEY_READ | winreg.KEY_WOW64_64KEY) as k:
+                ok = winreg.QueryValueEx(k, "Installed")[0] == 1
+        except OSError:
+            ok = False
+        res.append(chk("VC++ 재배포", "ok", "x64 깔림") if ok else
+                   chk("VC++ 재배포", "bad", "x64 없음 — 검색 모델이 «DLL load failed» 로 색인이 멈춘다 · `winget install --id Microsoft.VCRedist.2015+.x64 -e` 또는 aka.ms/vs/17/release/vc_redist.x64.exe"))
     try:
         sys.path.insert(0, HERE)
         import claude_bin
