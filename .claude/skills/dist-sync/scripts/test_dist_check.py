@@ -572,6 +572,7 @@ def main():
         run(A, "remote", "add", "dist", R)
         run(B, "push", "-q", "dist", "dist-sync:main")
         run(B, "branch", "--set-upstream-to=dist/main")
+        run(A, "remote", "set-url", "--push", "dist", "no-push://dist-is-fetch-only")   # 받는 사람 꼴(README 1단계 · G116) — 안 하면 건강 줄이 «dist push 안 막힘»을 낸다 · 첫 push 는 그 앞
         t = int(run(B, "log", "-1", "--format=%ct"))
         for rel in list(files) + ["README.md", ".claude/skills/demo/old.md"]:
             os.utime(os.path.join(A, rel), (t - 100, t - 100))            # 배포 커밋보다 먼저 고친 것

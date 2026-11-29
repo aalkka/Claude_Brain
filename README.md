@@ -5,6 +5,7 @@ Obsidian 볼트 + Claude Code 개인 지식 시스템. 토큰 최적화·맥락 
 ## 필수 요건
 - **Windows** (훅이 PowerShell — 현재 Windows 전용. 타 OS는 훅 스크립트 포팅 필요)
 - **Git for Windows**(Git Bash 포함 — 훅 하나가 Bash 문법) · Claude Code v2.1.59+(구독 로그인 · 받기 = PowerShell 에 `irm https://claude.ai/install.ps1 | iex` · 끝에 «not in your PATH» 가 나오면 설치 6단계의 PATH 한 줄을 친다) · Obsidian
+  - 사용량 한도: 가장 낮은 등급 계정의 진짜 한도로는 재지 않았고, 가짜 한도로 멈춤·안내를 쟀다(배경 대본이 «멈춤(사용량 한도)»과 다시 쓸 수 있는 때를 말하고 멈춤 · 옵시디언 대화창 화면은 안 잼).
 - 선택: Node.js(웹페이지 읽기 도구 `defuddle` · 삼성노트 `.sdocx` 색인) · MS Word(docx 를 PDF 로) · 크롬(수집 창이 글을 여는 브라우저)
 - **Microsoft Visual C++ 재배포 패키지(x64)** — 없으면 검색 모델(torch)이 «c10.dll … WinError 126»으로 안 뜬다. 다른 프로그램이 이미 깔아 둔 PC 가 많다 · 없으면 `aka.ms/vs/17/release/vc_redist.x64.exe` 를 받아 실행(«볼트 밖 설정 점검»이 잰다).
 - **Python 3.10~3.14 — python.org 설치판**(3.15 이상은 아직 문서 색인 꾸러미 `markitdown` 이 옛 0.0.2 로만 깔려 docx·pptx·xlsx 색인이 안 된다 — 노란 «Download Python» 단추 대신 «Looking for a specific release?» 에서 3.14 · `py` 실행기가 함께 깔린다 · 훅·대본이 `py -3` 으로 부른다 · Microsoft Store 판은 `py` 가 없어 훅 절반이 안 돈다 — `brain.py doctor` 의 «파이썬» 줄로 확인) + `sentence-transformers`(하이브리드 검색) + `markitdown`·`pypdfium2`·`pillow`·`olefile`(원본 색인 — PDF·Office·한글·그림).
@@ -21,7 +22,12 @@ Obsidian 볼트 + Claude Code 개인 지식 시스템. 토큰 최적화·맥락 
    ```
    마지막 줄이 `main` 을 내면 됐다. 아무것도 안 내면(태그로 받은 경우) `git switch -c main` 을 한 번 친다 — 가지가 없으면 세션 커밋이 고아가 된다.
    가운데 두 줄 = 이 저장소(배포판 템플릿)는 **받기만** 한다. 받은 곳의 이름을 `dist` 로 바꾸고 그쪽 push 를 막는다 — 그대로 두면 내 노트가 공개 템플릿으로 올라갈 수 있다. 업데이트(받기)는 그대로 된다. `origin` 은 7단계에서 내 비공개 개인 저장소로 세운다. `git remote -v` 가 `dist … (fetch)` 와 `dist no-push://… (push)` 두 줄만 내면 됐다.
-   `<내볼트경로>` 는 짧게 둔다(140자 이하). 더 길면 윈도의 260자 경로 제한에 걸려 받기가 `failed to create directory`·`failed to unlink` 로 멈춘다 — 그때는 먼저 `git config --global core.longpaths true` 를 치고 다시 받는다.
+   `<내볼트경로>` 는 짧게 둔다(영문 140자 · 한글이 많으면 80자 이하). 더 길면 윈도의 260자 경로 제한에 걸려 받기가 `failed to create directory`·`failed to unlink` 로 멈춘다 — 그때는 먼저 `git config --global core.longpaths true` 를 치고 다시 받는다. 한글이 많은 경로가 90자쯤 넘으면 longpaths 를 켜도 `'$GIT_DIR' too big` 으로 멈춘다(git 이 경로를 바이트로 셈 · 한글 한 자 = 3바이트) — 그때는 위 첫 두 줄(`git clone`·`cd`) 대신 아래 세 줄로 받고 그 뒤 줄(`git remote rename …` 부터)은 그대로 친다:
+   ```
+   git init -b main <내볼트경로>; cd <내볼트경로>
+   git remote add origin <이 저장소 주소>
+   git pull origin main
+   ```
 2. **git 훅 활성**(secret 차단 게이트) **+ 이름·메일**(자동 커밋에 필요 · 이 볼트에만):
    ```
    git config core.hooksPath 3_시스템/hooks

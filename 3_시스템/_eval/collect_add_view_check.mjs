@@ -30,6 +30,7 @@ const cp = (rel) => {
   const a = path.join(REAL, rel);
   if (fs.existsSync(a)) fs.cpSync(a, path.join(TV, rel), { recursive: true });
 };
+if (!fs.existsSync(path.join(REAL, "3_시스템/_index/collect"))) { console.log("건너뜀: 수집 기록 없음(3_시스템/_index/collect) — 출처를 받아 본 볼트에서 돈다"); process.exit(0); }   // 새로 받은 볼트(11-29 G45 · 전엔 readdirSync 에서 죽음)
 fs.rmSync(TV, { recursive: true, force: true });
 for (const r of [MOD, "3_시스템/views.json", "3_시스템/collect", "3_시스템/tutorial", "3_시스템/lms/courses.json", "3_시스템/lms/candidates.json", "3_시스템/lms/manifest.json", "3_시스템/_index/collect/web.log", "3_시스템/_index/collect/평가.json", "3_시스템/_index/lms/manifest.json", "3_시스템/_index/lms/auto.log", "3_시스템/_index/lms/runs", "3_시스템/_index/수집-대기열.md", "2_지식/modules/mobility/알림-설정.md", "2_지식/일정"]) cp(r);
 for (const f of ["brain.py", "roles.py", "roles.json", "collectlib.py", "collect-schedule.py", "fileops.py", "claude_bin.py", "schedule.py", "lms-schedule.py", "web-collect.py", "notice-filter.py"]) cp("3_시스템/" + f);
