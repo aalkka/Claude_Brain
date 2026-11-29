@@ -446,7 +446,7 @@ function detail(s){
 function draw(){
   const app=document.getElementById('app');
   if(!D)return;
-  if(!D.sources.length){app.innerHTML='<div class="none">출처 없음</div>';return}
+  if(!D.sources.length){app.innerHTML=`<div class="none">출처 없음</div><button class="lr add" data-add data-tt="수집 추가">${ic('plus')}<span class="n">수집 추가</span></button>`;return}   // 출처 0 = 새 사용자 — 첫 출처를 넣을 단추는 남긴다(11-30 G40)
   if(!sel||!(S(sel)||C(sel)))sel=firstMine().id;
   const sws=`<div class="b-top"><button class="ib tt ${pop?'on':''}" data-pop aria-label="설정" data-tt="설정">${ic('gear')}</button></div>${pop?popHtml():''}`;
   const right=`<div class="b-r">${C(sel)?candDetail(C(sel)):full&&S(sel)?fullView(S(sel)):detail(S(sel))}</div>`;

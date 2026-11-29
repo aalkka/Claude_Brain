@@ -28,6 +28,7 @@
    "3_시스템/_eval/collect_at_check.py",
    "3_시스템/_eval/collect_core_check.py",
    "3_시스템/_eval/collect_desk_set_view_check.mjs",
+   "3_시스템/_eval/collect_desk_empty_view_check.mjs",
    "3_시스템/_eval/collect_desk_sw_check.mjs",
    "3_시스템/_eval/collect_desk_view_check.mjs",
    "3_시스템/_eval/collect_ext_multi_check.py",

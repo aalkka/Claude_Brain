@@ -189,6 +189,9 @@ try {
   await sleep(600);
   if (await ev(`return !!${T}.ch`)) await ev(`${T}.stop(); return 1`); // 멈춘 장도 연습 자료를 치우고 진짜 화면을 잰다
   ok("튜토리얼 끝 = 화면이 닫힘", await until(() => ev(`return app.workspace.getLeavesOfType('brain-module-view').length === 0`)));
+  // 남은 화면(연습 자료)이 있으면 닫는다 — 아래 줄들이 연습 화면을 눌러 진짜 쓰기가 안 일어나지 않게(11-30)
+  await ev(`app.workspace.getLeavesOfType('brain-module-view').forEach((l) => l.detach()); return 1`);
+  await sleep(600);
 
   // ── 읽기 ── (곁창을 접고 연다 — 곁창 바로 옆이면 위쪽 꼴(.ch)이라 왼쪽 나무(.lr)를 재는 줄이 선다 · 11-06 collect-add)
   await ev(`app.workspace.leftSplit.collapse(); return 1`);
