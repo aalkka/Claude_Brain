@@ -185,13 +185,16 @@ def tracked(B):
     return [r for r in out.splitlines() if r] if code == 0 else []
 
 
+REPO_ONLY = dd.REPO_ONLY   # 공개 저장소 화면 몫 — 규칙은 dist-diff 에 하나
+
+
 def layer_gaps(A, ship):
     """⑤ 배포 목록엔 있는데 층 규칙이 코어·씨앗·CLAUDE 로 안 보는 볼트 파일 — 업데이트(dist-diff)가 옮기지 않아 받은 볼트에서 빠진다(11-29 G82 ⑫)."""
     if ship is None:
         return []
     out, ack = [], load_ack(A)
     for r in sorted(tracked(A)):
-        if r.startswith(tuple(dd.DIST_PLUGINS)) or dd.PERSONAL_PART in r.split("/")[:-1] or acked(ack, r, ALWAYS) or r.startswith(dd.SEED_STORE):
+        if r.startswith(tuple(dd.DIST_PLUGINS)) or dd.PERSONAL_PART in r.split("/")[:-1] or acked(ack, r, ALWAYS) or r.startswith(dd.SEED_STORE) or r.startswith(REPO_ONLY):
             continue                     # 플러그인 = 따로 옮김 · 기능 옆 personal/ = 일부러 안 실음 · --always 로 적은 자리 · 씨앗 저장소 = 뽑기가 제자리에 넣음(11-30)
         feat = dd.shipped(ship, r)
         if not feat:
@@ -279,8 +282,8 @@ def dist_texts(B):
     """배포판 코어 글(진단 기록·시험·층 규칙 목록 빼고) — «배포판이 부르는데 없는 것»을 가린다. 번들의 \\uXXXX 는 풀어서."""
     out = {}
     for rel, p in dd.walk(B).items():
-        if dd.layer(rel) != "코어" or not dd.text_encoding(p) or any(fnmatch.fnmatch(rel, g) for g in REF_SKIP):
-            continue
+        if dd.layer(rel) != "코어" or not dd.text_encoding(p) or any(fnmatch.fnmatch(rel, g) for g in REF_SKIP + RULE_FILES + [".gitignore"]):  # mf:allow-path — 업데이트 도구가 코어를 읽고 합침(접근 = 본체 일)
+            continue                     # 층 규칙 목록(ship.json «개인» 종류)·.gitignore 는 이름을 «안 실음»으로 적을 뿐 — 부름이 아니다(11-30 brain-boot.css·keys.txt)  # mf:allow-path — 업데이트 도구가 코어를 읽고 합침(접근 = 본체 일)
         try:
             with open(p, encoding="utf-8", errors="replace") as f:
                 t = f.read()
@@ -372,6 +375,17 @@ def same_as_before(A, rel, t, now_sha, revs):
     return hashlib.sha256(r.stdout.replace(b"\r\n", b"\n")).hexdigest()[:12] == now_sha
 
 
+def projected(rel, p, A, fb):
+    """볼트 판을 뽑기 규칙으로 투영한 글이 배포판 판과 같은가(줄끝 LF 로 맞춤 · 투영 못 하면 False)."""
+    names = projected.names = getattr(projected, "names", None) or {os.path.basename(r)[:-3] for r in fb if r.endswith(".md")}
+    try:
+        mine = dd.project(rel, p, A, names)
+    except (OSError, ValueError, UnicodeDecodeError):
+        return False
+    lf = lambda b: b.replace(b"\r\n", b"\n")
+    return mine != open(p, "rb").read() and lf(mine) == lf(open(fb[rel], "rb").read())
+
+
 def unsynced(A, B, ship=None, undecided=None):
     """① — 배포 목록(ship)이 있으면 목록 밖 코어는 ① 이 아니라 undecided(정할 것)로 · 배포판에 이미 있으면 ⑤(빼기 후보)가 센다."""
     fa, fb = dd.walk(A), dd.walk(B)
@@ -391,6 +405,8 @@ def unsynced(A, B, ship=None, undecided=None):
             continue
         if acked(ack, rel, mine):
             continue
+        if rel in fb and projected(rel, p, A, fb):
+            continue          # 뽑기가 싣는 글(§0 절 바꿈 · «관련 노트» 블록 거름)이 배포판과 같음 = 안 올린 고침 아님(11-30)
         m = os.path.getmtime(p)
         early = False
         if rel in fb:      # 시각 비교는 고친 파일에만 — 새 파일은 ack 로만 빠진다

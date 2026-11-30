@@ -90,12 +90,13 @@ SEED = [
 SEED_SNIPPETS = [".obsidian/snippets/canvas-card-properties.css", ".obsidian/snippets/source-index.css"]  # mf:allow-path
 SEED += SEED_SNIPPETS
 # 씨앗 저장소(안 A · 11-29) — 배포판에 실을 씨앗·빈 틀의 원본. 볼트의 씨앗 자리에는 사용자 항목이 들어 있어 그대로 못 싣는다.
-# 자리 = seed/<배포판 경로> · git 이 규칙으로 읽는 이름(.gitignore·.gitattributes)은 «.seed» 를 붙여 둔다(볼트 저장소 안에서 먹지 않게).
+# 자리 = seed/<배포판 경로> · git 이 규칙으로 읽는 이름(.gitignore·.gitattributes)은 «.seed» 를 붙여 둔다(볼트 저장소 안에서 먹지 않게).  # mf:allow-path — 업데이트 도구가 코어를 읽고 합침(접근 = 본체 일)
 # 이 폴더 자체는 싣지 않는다(층 = 제외) — 뽑기(extract.py)가 제자리에 넣고, dist-check 는 볼트 씨앗이 이 판보다 앞서면 «씨앗 낡음»을 낸다.
+REPO_ONLY = (".github/",)   # 공개 저장소 화면 몫(이슈 틀 등) — 배포판에는 싣되(뽑기) 받은 볼트로는 안 옮긴다(update · dist-check ⑤-층)
 SEED_STORE = ".claude/skills/dist-sync/seed/"  # mf:allow-path
 SEED_SUFFIX = ".seed"
-SECT_SUFFIX = ".sect"   # <경로>.sect = 그 파일의 한 절(첫 줄 «## <머리>») — 뽑기가 볼트 판의 같은 머리 절만 이것으로 바꾼다(CLAUDE.md §0)
-GIT_NAMES = (".gitignore", ".gitattributes", ".gitmodules")
+SECT_SUFFIX = ".sect"   # <경로>.sect = 그 파일의 한 절(첫 줄 «## <머리>») — 뽑기가 볼트 판의 같은 머리 절만 이것으로 바꾼다(CLAUDE.md §0)  # mf:allow-path — 업데이트 도구가 코어를 읽고 합침(접근 = 본체 일)
+GIT_NAMES = (".gitignore", ".gitattributes", ".gitmodules")  # mf:allow-path — 업데이트 도구가 코어를 읽고 합침(접근 = 본체 일)
 
 
 def seed_store(root):
@@ -114,6 +115,66 @@ def seed_store(root):
     return out
 
 
+def splice(text, sect):
+    """text 에서 sect 첫 줄과 같은 머리(«## » 뒤 첫 낱말)의 절을 sect 로 바꾼다 — 절 = 그 머리 줄부터 다음 «## » 줄 앞까지."""
+    nl = "\r\n" if "\r\n" in text else "\n"
+    lines = text.replace("\r\n", "\n").split("\n")
+    sl = sect.replace("\r\n", "\n").rstrip("\n").split("\n")
+    if not sl or not sl[0].startswith("## "):
+        raise ValueError("절 씨앗의 첫 줄이 «## » 머리가 아님")
+    key = sl[0][3:].split()[0]
+    at = [i for i, ln in enumerate(lines) if ln.startswith("## ") and ln[3:].split()[:1] == [key]]
+    if len(at) != 1:
+        raise ValueError("볼트 판에서 «## %s» 절을 %d 개 찾음(1 이어야 함) — 개인 절을 그대로 싣지 않으려고 멈춤" % (key, len(at)))
+    i = at[0]
+    j = next((k for k in range(i + 1, len(lines)) if lines[k].startswith("## ")), len(lines))
+    body = sl + ([""] if j < len(lines) else [])
+    return nl.join(lines[:i] + body + lines[j:])
+
+
+SL_HEAD = "%%sl%%"     # search.py --link-write 가 노트 끝에 다시 쓰는 «관련 노트» 블록의 표지(볼트마다 다른 파생 글)
+LINK = re.compile(r"\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]")
+
+
+def ship_links(text, names):
+    """«관련 노트» 블록에서 실리는 노트로 가는 링크만 남긴다 — 다 빠지면 블록과 그 앞 빈 줄을 뗀다.
+    볼트 판은 그대로 둔다(링크는 볼트 안에서 쓴다 · 재색인이 다시 쓴다) · 배포판에는 받는 사람 볼트에 없는 노트 이름이 안 간다."""
+    if SL_HEAD not in text:
+        return text
+    nl = "\r\n" if "\r\n" in text else "\n"
+    lines = text.replace("\r\n", "\n").split("\n")
+    out, i = [], 0
+    while i < len(lines):
+        ln = lines[i]
+        if ln.startswith(">") and SL_HEAD in ln:
+            j = i + 1
+            while j < len(lines) and lines[j].startswith(">"):
+                j += 1
+            keep = [m.group(0) for body in lines[i + 1:j] for m in LINK.finditer(body)
+                    if m.group(1).strip().rsplit("/", 1)[-1] in names]
+            if keep:
+                out += [ln, "> " + " · ".join(keep)]
+            elif out and out[-1] == "":
+                out.pop()
+            i = j
+            continue
+        out.append(ln)
+        i += 1
+    return nl.join(out)
+
+
+def project(rel, path, root, names):
+    """뽑기(extract.py)가 실을 글 바이트 — 절 씨앗이 있으면 그 절만 바꿈 · «관련 노트» 블록이면 실리는 노트 링크만 · 아니면 그대로.
+    names = 실리는 노트 이름(확장자 없이). dist-check ① 이 이 글로 견준다(날 볼트 판과 견주면 투영이 다룬 차이가 «고침»으로 뜬다)."""
+    raw = open(path, "rb").read()
+    sect = seed_sections(root).get(rel)
+    if sect:
+        return splice(raw.decode("utf-8"), open(sect, encoding="utf-8").read()).encode("utf-8")
+    if rel.endswith(".md") and SL_HEAD.encode() in raw:
+        return ship_links(raw.decode("utf-8"), names).encode("utf-8")
+    return raw
+
+
 def seed_sections(root):
     """{배포판 경로: 절 파일} — 씨앗 저장소의 «<경로>.sect»."""
     base = os.path.join(root, *SEED_STORE.rstrip("/").split("/"))
@@ -126,7 +187,7 @@ def seed_sections(root):
     return out
 
 
-# CLAUDE.md 는 단독 층 — §0(개인) + 나머지(코어)가 한 파일이다.
+# CLAUDE.md 는 단독 층 — §0(개인) + 나머지(코어)가 한 파일이다.  # mf:allow-path — 업데이트 도구가 코어를 읽고 합침(접근 = 본체 일)
 # 경로 «세그먼트» 제외 — 글로브는 중첩 경로를 못 잡는다.
 #   DoD 검증(2026-09-12)에서 `.claude/skills/*/scripts/__pycache__/*.pyc` 가 새어 들어왔고
 #   worktree 의 `.git` 은 디렉터리가 아니라 **파일**이라 «지워질 파일» 목록에 올랐다.
@@ -803,6 +864,8 @@ def plan_lines(plan):
 
 def report(A, B, mode, plan=None, ship_path=None):
     fa, fb = walk(A), walk(B)
+    if mode == "update":
+        fa = {r: p for r, p in fa.items() if not r.startswith(REPO_ONLY)}   # 저장소 전용 자리는 받는 볼트로 안 옮김 — «미분류»로 묻지 않게
     ship = load_ship(A, ship_path) if mode == "publish" else None
     added = sorted(set(fa) - set(fb))       # A 에만 = B 에 새로 들어갈 것
     # ⛔ B 에만 있는 것 ≠ «배포판이 지운 것». 대상 볼트가 스스로 만든 파일이 전부 여기 섞인다.
@@ -1278,6 +1341,7 @@ def update_plan(A, B):
     씨앗: 없는 것만 넣는다(뿌리 칸만 — 내용 층은 fileops 가 막는다) · 배포 플러그인 = --apply-plugins 몫.
     이 함수는 계획·합본을 `_index/dist-sync/`(모듈 상태 칸)에만 쓴다 — 코어를 바꾸는 것은 코어 fileops(ADR-018) + 게이트 한 번."""
     fa, fb = walk(A), walk(B)
+    fa = {r: p for r, p in fa.items() if not r.startswith(REPO_ONLY)}       # 저장소 전용 자리(이슈 틀 등)는 받는 볼트로 안 옮김
     known = load_known(A)
     head = {"source": os.path.abspath(A), "version": dist_version(A)}
     if known is None:

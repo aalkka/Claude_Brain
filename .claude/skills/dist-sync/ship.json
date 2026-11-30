@@ -273,7 +273,8 @@
    ".claude/skills/self_sleep/"
   ],
   "모듈 · dist-sync": [
-   ".claude/skills/dist-sync/"
+   ".claude/skills/dist-sync/",
+   ".github/ISSUE_TEMPLATE/auto-report.yml"
   ],
   "모듈 · module-forge": [
    ".claude/skills/module-forge/"

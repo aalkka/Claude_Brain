@@ -1,0 +1,38 @@
+name: 문제 보고(auto-report)
+description: 외부뇌 배포판·모듈의 결함 — 보통은 dist-sync:report 스킬이 채워 보낸다. 노트 내용·볼트 이름·사람 이름·경로의 사용자 이름은 넣지 않는다.
+title: "[auto-report] "
+labels: ["auto-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        볼트에서 Claude 에게 «문제 보고» 라고 하면 아래 칸을 채운 글을 만들어 보여 준다(개인 값 검사 뒤 · 승인하면 보냄).
+        손으로 쓸 때도 노트 내용·개인 정보는 넣지 말 것 — 판·오류 줄·순서만.
+  - type: input
+    id: version
+    attributes:
+      label: 판
+      description: 받아 둔 배포판 커밋 · 모듈 판 · OS · 파이썬 · 옵시디언(앱)
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: 실패 명령
+      render: shell
+  - type: textarea
+    id: error
+    attributes:
+      label: 오류 줄
+      description: 경로의 사용자 이름은 지운다(볼트 경로 = <볼트> · 홈 = ~)
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 재현 순서
+  - type: textarea
+    id: tried
+    attributes:
+      label: 해 본 것

@@ -1055,7 +1055,7 @@
 },
 "3_시스템/_ref/2026-07-11-규약단계-침묵생략.md": {
 "111de1b202c9": "1ed13c17deb4e9d4",
-"8c346601269f": "900dd720e19dae72"
+"8c346601269f": "0eb4e075df8e5f80"
 },
 "3_시스템/_ref/incident-2026-07-03-스펙-실측-괴리.md": {
 "25baf793d3ac": "203a99021a99fc7c",
@@ -1078,7 +1078,7 @@
 },
 "3_시스템/_ref/incident-2026-07-04-writer-crlf-eol-churn.md": {
 "3cd3c72b1704": "8141bff56bb33423",
-"451f0a0f6c3c": "a5b483a573a7c6f4",
+"451f0a0f6c3c": "76a58711717e4e37",
 "c278d194ffb4": "8141bff56bb33423",
 "d089710aa4bb": "76a58711717e4e37"
 },
@@ -1106,14 +1106,14 @@
 },
 "3_시스템/_ref/incident-2026-07-27-obsidian-블록수식-연속-날것노출.md": {
 "2e257b5d746f": "90944bac5b3f3d3c",
-"a66cc4a75452": "b58a449f4d69e6ad"
+"a66cc4a75452": "90944bac5b3f3d3c"
 },
 "3_시스템/_ref/incident-2026-07-27-weekly자동실행-권한대기-사망.md": {
 "14d3714b4bc6": "076a3b53c900f005",
 "d97d033774ea": "fdc627c19e29b861"
 },
 "3_시스템/_ref/incident-2026-07-30-유저전역설정-classifier차단.md": {
-"2adb63bd1c60": "d640ecb2b0bf1fcc",
+"2adb63bd1c60": "8dcb7cc8465e24bc",
 "bc6e2d540c40": "8dcb7cc8465e24bc"
 },
 "3_시스템/_ref/incident-2026-07-30-조건부-instruction-로딩-미작동.md": {
@@ -1130,7 +1130,7 @@
 },
 "3_시스템/_ref/incident-2026-08-08-StartProcess-디태치-569ms.md": {
 "d8b61fe206b3": "274260bb44f679fa",
-"e1548ba2bcc7": "f8059ecb1f6dc175"
+"e1548ba2bcc7": "00db585af62830b5"
 },
 "3_시스템/_ref/incident-2026-09-04-배경태스크-15분유휴-무성종료.md": {
 "148890cd8436": "4ae06077d6cb2a3f",
@@ -1166,7 +1166,7 @@
 "2d5c32cc0a3a": "f64b7aae2ee91029"
 },
 "3_시스템/_ref/incident-2026-11-15-작업자동비움-제출하나로-폴더통째-휴지통.md": {
-"65ac8e28e454": "feebbd6de4f22e18",
+"65ac8e28e454": "f2f1dd945df7aa19",
 "6d5a8f06b664": "7385b27fc2025614"
 },
 "3_시스템/_ref/incident-2026-11-15-폰앱-자기갱신-자동차단기가-조용히막음.md": {
@@ -1181,11 +1181,11 @@
 },
 "3_시스템/_ref/measure-module-toggle.md": {
 "40026e81a7d8": "c3fd4f83d5e6cecd",
-"53548714d2fe": "d2a22a4a2e149358"
+"53548714d2fe": "ca7fc96d3e982ec3"
 },
 "3_시스템/_ref/ref-2026-08-30-claude-p-부트스트랩-40배-옵션.md": {
 "9f9587bb6749": "d046556142600d94",
-"af60bfa04d97": "df1f51f48792741e"
+"af60bfa04d97": "59b591fe7d475d7b"
 },
 "3_시스템/_ref/코어수정-준수사항-체크리스트.md": {
 "0a707fc703a6": "abb9ec0ab737ba3b",
@@ -2257,6 +2257,6 @@
 "ee6ae77ae203": "d168445d9c0c3e26"
 }
 },
-"rev": "4cbe9e9f80ea",
+"rev": "adbcb3033a63",
 "schema": 1
 }

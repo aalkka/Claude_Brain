@@ -66,52 +66,7 @@ def plan(vault):
     return picked, left
 
 
-def splice(text, sect):
-    """text 에서 sect 첫 줄과 같은 머리(«## » 뒤 첫 낱말)의 절을 sect 로 바꾼다 — 절 = 그 머리 줄부터 다음 «## » 줄 앞까지."""
-    nl = "\r\n" if "\r\n" in text else "\n"
-    lines = text.replace("\r\n", "\n").split("\n")
-    sl = sect.replace("\r\n", "\n").rstrip("\n").split("\n")
-    if not sl or not sl[0].startswith("## "):
-        raise SystemExit("절 씨앗의 첫 줄이 «## » 머리가 아님")
-    key = sl[0][3:].split()[0]
-    at = [i for i, ln in enumerate(lines) if ln.startswith("## ") and ln[3:].split()[:1] == [key]]
-    if len(at) != 1:
-        raise SystemExit("볼트 판에서 «## %s» 절을 %d 개 찾음(1 이어야 함) — 개인 절을 그대로 싣지 않으려고 멈춤" % (key, len(at)))
-    i = at[0]
-    j = next((k for k in range(i + 1, len(lines)) if lines[k].startswith("## ")), len(lines))
-    body = sl + ([""] if j < len(lines) else [])
-    return nl.join(lines[:i] + body + lines[j:])
-
-
-SL_HEAD = "%%sl%%"     # search.py --link-write 가 노트 끝에 다시 쓰는 «관련 노트» 블록의 표지(볼트마다 다른 파생 글)
-LINK = re.compile(r"\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]")
-
-
-def ship_links(text, names):
-    """«관련 노트» 블록에서 실리는 노트로 가는 링크만 남긴다 — 다 빠지면 블록과 그 앞 빈 줄을 뗀다.
-    볼트 판은 그대로 둔다(링크는 볼트 안에서 쓴다 · 재색인이 다시 쓴다) · 배포판에는 받는 사람 볼트에 없는 노트 이름이 안 간다."""
-    if SL_HEAD not in text:
-        return text
-    nl = "\r\n" if "\r\n" in text else "\n"
-    lines = text.replace("\r\n", "\n").split("\n")
-    out, i = [], 0
-    while i < len(lines):
-        ln = lines[i]
-        if ln.startswith(">") and SL_HEAD in ln:
-            j = i + 1
-            while j < len(lines) and lines[j].startswith(">"):
-                j += 1
-            keep = [m.group(0) for body in lines[i + 1:j] for m in LINK.finditer(body)
-                    if m.group(1).strip().rsplit("/", 1)[-1] in names]
-            if keep:
-                out += [ln, "> " + " · ".join(keep)]
-            elif out and out[-1] == "":
-                out.pop()
-            i = j
-            continue
-        out.append(ln)
-        i += 1
-    return nl.join(out)
+splice, ship_links, SL_HEAD, LINK = dd.splice, dd.ship_links, dd.SL_HEAD, dd.LINK   # 투영 규칙은 dist-diff 에 둔다(dist-check ① 도 같은 글로 견줌)
 
 
 def write(out, picked, sections=None):

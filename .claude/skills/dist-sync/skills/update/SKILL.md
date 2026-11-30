@@ -61,6 +61,7 @@ py -3 ../brain-dist/3_시스템/fileops.py --vault . migrate --from ../brain-dis
 - **이전(migration)** 이 있으면 무엇이 어디로 가는지 · 옵시디언 설정(책갈피·그래프·열린 탭)도 함께 고친다는 것 · **사용자 쪽에 남는 옛 경로**(기억·플러그인 설정·사용자 대본 — 고치지 않고 목록만).
 - **배포 플러그인 교체 계획**(리포트 끝) · 옵시디언을 닫아야 한다 · 처음 들어오는 플러그인은 지금 배치·기본 탐색기를 바꾸지 않는다(켜는 것은 사람이).
 - **손으로 할 것**: «미분류»·씨앗 머리말 차이·계획의 `notes`.
+- **모듈** — 본체와 따로 깔린 모듈(`.claude/skills/<모듈>/` 의 따로 받은 저장소·ZIP)은 위 계획에 없다: `py -3 .claude/skills/dist-sync/scripts/modules_update.py scan` 의 줄을 그대로 싣는다(빨리 감기 · 멈춤과 까닭 · ZIP 안내 · 최신). 승인은 본체와 한 번에 받는다.
 - **새 기능 단계 N개** — 배포판 `3_시스템/options.registry.json`·모듈 `contributes.options` 의 id 중 이 볼트 `3_시스템/options.local.json` 의 `levels` 에 없는 것(파일이 없으면 «처음 — 전체 추천»). 적용 뒤 옵시디언을 켜기 전에 추천한다는 한 줄.
 
 ### 4. 승인 1번 → 적용 (옵시디언을 닫고)
@@ -76,7 +77,8 @@ py -3 3_시스템/fileops.py migrate --apply
 - 이전은 업데이트로 들어온 `3_시스템/migrations/` 의 밀린 것만 돈다 · 이미 된 행위는 건너뛴다 · 새 자리에 같은 이름 폴더가 있으면 덮지 않고 그 안으로 들어간다.
 - 못 합친 파일을 사람이 정했으면: `{"version": "손으로", "ops": [{"op": "put", "rel": "<경로>", "src": "<새 판 또는 합친 파일>", "why": "사람이 고름"}]}` 을 저장하고 `py -3 ../brain-dist/3_시스템/fileops.py --vault . update <그 파일> --apply`(옛 판 = 휴지통).
 - 다시 돌려도 같다 — 두 번째 진단의 계획은 0건이다(못 합친 파일은 계속 `conflicts` 로 뜬다).
-- **적용 뒤 = 모듈 계약**(먼저): 새 코어가 모듈이 부르는 이름을 빼거나 바꿨을 수 있다 — `py -3 -u .claude/skills/dist-sync/scripts/contracts.py run`. 켜진 모듈의 `uses_core`(코어 이름 · ast 로 읽음) → 켜진 모듈의 `contributes.update_check`(그 모듈 시험 · 하나 상한 10분 · 창 없음) 차례다. 깨지면(«⛔ <모듈> 계약 깨짐» 줄 · 종료 1) **업데이트 보고 맨 위**에 그 줄과 되돌리기 명령(5단계 undo)을 올리고, 되돌릴지 모듈을 고칠지 사람에게 묻는다. 대본 출력이 원본이다 — 통과를 Claude 가 짐작으로 적지 않는다.
+- **적용 뒤 = 깔린 모듈**(먼저): `py -3 .claude/skills/dist-sync/scripts/modules_update.py apply --yes` — 빨리 감기만 하고(앞섬·고친 파일 = 멈추고 알림 · git 밖 개인 파일은 그대로) 된 모듈의 `contributes.after_update` 를 차례로 돈다(예: mobility = 폰 출시물 깔기 → 서버 다시 띄우기). 출력의 «사람 몫» 줄(예: 폰·탭 옵시디언 두 번 다시 켜기)은 끝 보고에 옮긴다. ZIP 모듈은 안내 줄만 보고에 싣고, 사람이 풀어 넣은 뒤 `modules_update.py after <모듈> --yes`.
+- **적용 뒤 = 모듈 계약**: 새 코어가 모듈이 부르는 이름을 빼거나 바꿨을 수 있다 — `py -3 -u .claude/skills/dist-sync/scripts/contracts.py run`. 켜진 모듈의 `uses_core`(코어 이름 · ast 로 읽음) → 켜진 모듈의 `contributes.update_check`(그 모듈 시험 · 하나 상한 10분 · 창 없음) 차례다. 깨지면(«⛔ <모듈> 계약 깨짐» 줄 · 종료 1) **업데이트 보고 맨 위**에 그 줄과 되돌리기 명령(5단계 undo)을 올리고, 되돌릴지 모듈을 고칠지 사람에게 묻는다. 대본 출력이 원본이다 — 통과를 Claude 가 짐작으로 적지 않는다.
 - **적용 뒤 = 볼트 밖 설정 점검**: 새 판이 볼트 밖 설정(꾸러미·프로그램·윈도우·옵시디언 설정)을 더했을 수 있다 — `dist-sync:outside` 절차(`py -3 .claude/skills/dist-sync/scripts/external.py check` → 안 된 필수 항목을 Claude 가 하거나 사람을 한 단계씩 안내). 업데이트 보고에 남은 항목을 적는다.
 - **적용 뒤 · 옵시디언을 켜기 전 = 기능 단계 추천**: `options` 스킬 절차 — 고른 값 파일이 없으면 전체(볼트개혁을 처음 받는 사람) · 있으면 `--new-only`(고른 값은 안 건드림). 확정 전에는 새 기능이 높음으로 돈다 — 저사양에서 켜자마자 느려지기 전에 정하게 한다. 건너뛰면 지금처럼 높음.
 
@@ -92,6 +94,7 @@ py -3 3_시스템/fileops.py migrate --apply
 - **`git reset --hard` 로 되돌리지 않는다** — md 아닌 원본은 git 밖이라 안 돌아오고 노트만 돌아가 어긋난다. 이전 뒤 `git status` 에 개인 층 경로가 보이는 것은 정상이다.
 - 찾기 색인은 옛 자리를 가리킨다 — `py -3 3_시스템/brain.py run search.reindex` 를 권한다(몇 분 걸림 · 사람에게 묻고).
 - 손으로 할 것 목록 · 임시 worktree 정리(`git worktree remove ../brain-dist`).
+- 끝 점검(모듈 계약·바깥 설정·`brain.py doctor`)에 ✗ 가 남고 그것이 이 PC 사정(설정·로그인·망)이 아니라 제품 결함이면 «개발자에게 알릴까요?» 한 줄을 묻는다 — 예면 `dist-sync:report`.
 
 ## 층 (근거 = ADR-012)
 

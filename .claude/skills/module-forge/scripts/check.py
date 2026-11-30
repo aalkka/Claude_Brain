@@ -83,7 +83,7 @@ OUTSIDE_MEASURES = ("명령", "파일", "레지스트리", "앱", "화면")
 OUTSIDE_DEVICES = ("pc", "폰")
 SETUP_ASK = ("늘", "못 잴 때만", "여럿일 때", "안 물음")
 # 코어 계약(⑬)이 아는 contributes 칸 — 그 밖은 «아직 읽는 곳 없음» info
-KNOWN_CONTRIB = {"actions", "doctor", "record", "view", "tutorial", "manual", "update_check", "outside", "setup", "notes", "phone", "after_restart", "speed", "options"}  # after_restart = restart.py · speed = speed.py(11-21)
+KNOWN_CONTRIB = {"actions", "doctor", "record", "view", "tutorial", "manual", "update_check", "outside", "setup", "notes", "phone", "after_restart", "speed", "options", "after_update"}  # after_restart = restart.py · speed = speed.py(11-21) · after_update = dist-sync modules_update.py(11-30)
 # contributes.phone(11-18 · 폰 앱 모듈 · 제작자 설계 노트 §4) — mobility server.py 가 ping «modules» 로 읽는다.
 # app = 이 볼트 모듈이 켜질 때 켜는 앱 모듈 id(앱에 이미 든 것 · 낱말 · 소문자·숫자·-) · alerts·tiles = 뒤 판 몫(꼴만 잰다).
 PHONE_APP_ID = re.compile(r"^[a-z][a-z0-9-]*$")
@@ -692,6 +692,17 @@ def check(module, mods, core):
         cmds = u if isinstance(u, list) and u and all(isinstance(c, list) for c in u) else [u]
         for i, c in enumerate(cmds):
             argv_problems(f"contributes.update_check[{i}]", c, set())
+    # after_update — 모듈 업데이트(dist-sync modules_update.py 빨리 감기) 뒤 차례로: [{"name", "run": 명령줄} | {"name", "사람": 글}]
+    if "after_update" in con:
+        au = con["after_update"]
+        if not isinstance(au, list):
+            blocks.append("contributes.after_update — 목록이 아님.")
+        else:
+            for i, st in enumerate(au):
+                if not (isinstance(st, dict) and st.get("name") and (("run" in st) != ("사람" in st))):
+                    blocks.append(f"contributes.after_update[{i}] — {{name, run}} 또는 {{name, 사람}} 꼴이 아님.")
+                elif "run" in st:
+                    argv_problems(f"contributes.after_update[{i}].run", st["run"], set())
     if "outside" in con:
         outside_problems(module, mod_rel, con["outside"], blocks, warns, argv_problems)
     if "setup" in con:
