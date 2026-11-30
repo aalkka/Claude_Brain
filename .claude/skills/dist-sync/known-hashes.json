@@ -222,6 +222,7 @@
 "a582b89d3810": "e7d851bf03162fac",
 "b7ebb54c4e44": "38831df709baa78a",
 "bbd77bba60cd": "a6a05047ab454e3a",
+"c1c26e52f355": "f4edb75ca55075fc",
 "c27c40f47307": "4c2b4565977b4fa6",
 "cfb58015c306": "c9aa0e503eab6c8c",
 "d03e6eb1bbac": "8b551c9e1e63d50e",
@@ -299,6 +300,7 @@
 },
 ".claude/skills/dist-sync/ship.json": {
 "012744975a0c": "e4b808b59f35dfd6",
+"03515f09a985": "f8ddbded1e07483d",
 "12589c0bf00c": "3270ca21a6284d07",
 "17e659966de1": "a386029fdafe5558",
 "33af8c76a19e": "bbfbc259d8812da5",
@@ -579,6 +581,72 @@
 "7ecd8014856f": "8557daa7de90caac",
 "afb0fc7a9b78": "98d9d36708e05ba5",
 "ce711818b454": "070273f62202b7c0"
+},
+".claude/skills/study-helper/.claude-plugin/plugin.json": {
+"ff50cb0707c0": "6695d1d71e285a6e"
+},
+".claude/skills/study-helper/INSTALL.md": {
+"7c4b9332db1b": "7fab4ab3d0dd46ca"
+},
+".claude/skills/study-helper/LICENSE": {
+"2d44edae677f": "d8564a04511301bf"
+},
+".claude/skills/study-helper/README.md": {
+"176b98ff8b00": "53c08dc2b7407eb3"
+},
+".claude/skills/study-helper/manual/설명서-study-helper.md": {
+"f5ad8ce65d01": "97166626abbf655e"
+},
+".claude/skills/study-helper/module.json": {
+"ea9b3545eb73": "45a33cd3aa210910"
+},
+".claude/skills/study-helper/scripts/doctor.py": {
+"b2b47f5471c4": "47c082b014d22686"
+},
+".claude/skills/study-helper/scripts/symcheck.py": {
+"cb0e339c23e6": "f3b4c131ba0410e8"
+},
+".claude/skills/study-helper/skills/grade/SKILL.md": {
+"fcb4957945c9": "0c9d3f65292770f5"
+},
+".claude/skills/study-helper/skills/illustrate/SKILL.md": {
+"31bb3837ee23": "cf672bd732ed2d4f"
+},
+".claude/skills/study-helper/skills/ingest-lecture/SKILL.md": {
+"6441a93b2d15": "ab8e81cada1e953b"
+},
+".claude/skills/study-helper/skills/ingest-lecture/scripts/clean_vtt.py": {
+"ca3abef999d4": "bb7b4516433c9314"
+},
+".claude/skills/study-helper/skills/ingest-lecture/scripts/transcribe_av.py": {
+"780f61bac492": "ea31c05f0a4f0ad8"
+},
+".claude/skills/study-helper/skills/labsheet/SKILL.md": {
+"929bce957f70": "8c50b65ee0d8f79c"
+},
+".claude/skills/study-helper/skills/labsheet/scripts/ex_논리진리표.py": {
+"00177853dfec": "bf64cbd26e4a9b48"
+},
+".claude/skills/study-helper/skills/labsheet/scripts/labsheet.py": {
+"2124820746fd": "a2804c4388a80349"
+},
+".claude/skills/study-helper/skills/mock-exam/SKILL.md": {
+"cb3e8215e1cd": "44e189ced10235f0"
+},
+".claude/skills/study-helper/skills/mock-exam/examples/baseline-example-midterm.json": {
+"b81d01738c38": "394a88a8aa9d15c3"
+},
+".claude/skills/study-helper/skills/mock-exam/scripts/check_exam.py": {
+"30f2547ce676": "5f0836830f7c52a3"
+},
+".claude/skills/study-helper/skills/mock-exam/templates/exam-template.typ": {
+"c6325d9a0549": "988e5b82dfb2030a"
+},
+".claude/skills/study-helper/skills/solve/SKILL.md": {
+"f1737a0caf62": "3354ca81e3510117"
+},
+".claude/skills/study-helper/tutorial/1-공부-도구.md": {
+"cc61d5057df3": "a6208a8e94a0bebd"
 },
 ".claude/skills/weekly-review/SKILL.md": {
 "031561c9eb5a": "1aa72ef35e6eced9",
@@ -2166,6 +2234,6 @@
 "ee6ae77ae203": "d168445d9c0c3e26"
 }
 },
-"rev": "e854c2ded153",
+"rev": "c455d4947a6a",
 "schema": 1
 }
