@@ -80,6 +80,36 @@ UPDATE_DENY = tuple(p + "/" for p in [roles.path("work"), roles.path("sources")]
                "3_시스템/vault/", ".git/", TRASH + "/", ".obsidian/")
 # 예외 — 옵시디언 설정 자리지만 업데이터가 «없을 때만» 넣는 일반 CSS 스니펫(dist-diff SEED_SNIPPETS 와 같은 목록 · 있는 파일은 안 건드림 · 켜는 것은 사용자).
 UPDATE_SEED_ONLY = (".obsidian/snippets/canvas-card-properties.css", ".obsidian/snippets/source-index.css")
+# 예외 — 시스템 문서 둘(씨앗 · 11-30 «A»): 업데이터가 «안 고친 판 → 새 판 · 없으면 넣음»으로 쓰는 자리. 이름이 아니라 그 볼트에서 찾은 두 자리만
+# (dist-diff sysdocs 와 같은 풀이 roles.find_note · 볼트에 없으면 배포판 자리) · update 의 put 과 그 되돌리기에서만 연다(sysdoc_slots).
+SYSDOC_NAMES = ("설계노트", "사용자설명서")
+_SYSDOC_OK = set()
+
+
+def find_sysdoc(name, vault):
+    """시스템 문서 자리 — 역할 표(roles.json)로 찾고, 옛 판 볼트라 표가 없으면 지식 칸(2_지식)을 이름으로 훑는다(볼트 상대 · 없으면 None)."""
+    try:
+        return roles.find_note(name, vault=vault)
+    except (OSError, ValueError, KeyError):
+        pass
+    root = os.path.join(vault, "2_지식")  # mf:allow-path — 역할 표가 없는 옛 판 볼트의 지식 칸
+    want = name.lower() + ".md"
+    for dp, dns, fns in os.walk(root):
+        dns[:] = sorted(d for d in dns if not d.startswith("."))
+        for f in sorted(fns):
+            if f.lower() == want:
+                return os.path.relpath(os.path.join(dp, f), vault).replace("\\", "/")
+    return None
+
+
+def sysdoc_slots(vault, source=None):
+    """그 볼트의 시스템 문서 자리(소문자) — 볼트에 없으면 배포판(source)의 자리. 업데이트·그 되돌리기만 부른다."""
+    out = set()
+    for n in SYSDOC_NAMES:
+        r = find_sysdoc(n, vault) or (find_sysdoc(n, source) if source and os.path.isdir(source) else None)
+        if r:
+            out.add(r.lower())
+    return out
 CODE_EXT = (".py", ".ps1", ".psm1", ".json", ".mjs", ".js", ".ts", ".tsv", ".txt", ".yaml", ".yml", ".sh", ".md")
 
 WIKI = re.compile(r"(!?\[\[)([^\[\]|#\n]+)((?:#[^\[\]|\n]*)?(?:\|[^\[\]\n]*)?\]\])")
@@ -175,7 +205,7 @@ def guard(r, core_ok=False):
         raise Stop("볼트 뿌리는 다루지 않는다")
     low = r.lower()
     if core_ok:
-        if low in UPDATE_SEED_ONLY:
+        if low in UPDATE_SEED_ONLY or low in _SYSDOC_OK:
             return
         if any((low + "/").startswith(x.lower()) for x in UPDATE_DENY):
             raise Stop("업데이터가 쓰지 않는 자리(개인·내용 층): %s" % r)
@@ -1287,6 +1317,8 @@ def op_undo(ctx, key):
         raise Stop("장부에 없는 id: %s" % key)
     done = {e.get("undo_of") for e in evs if e.get("undo_of")}
     n = 0
+    if any(e.get("by") == "update" for e in group):      # 업데이트가 바꾼 시스템 문서도 같은 자리로 되돌린다
+        _SYSDOC_OK.update(sysdoc_slots(ctx.vault))
     for e in reversed(group):           # 뒤에서부터 — 짝 메모(뒤에 적힘)가 먼저 제자리로 가야 원본을 옮길 때 겹치지 않는다
         if e["id"] in done:
             print("  · 이미 되돌림: %s" % e["id"])
@@ -1616,7 +1648,11 @@ def op_update(ctx, path, apply):
     conflicts = plan.get("conflicts", [])
     ctx.by = "update"
     print("업데이트 %s · %d건%s" % (ver, len(ops), "" if apply else " (미리 보기 — 실행 = --apply)"))
+    _SYSDOC_OK.clear()
+    _SYSDOC_OK.update(sysdoc_slots(ctx.vault, plan.get("source")))
     for o in ops:
+        if o["rel"].lower() in _SYSDOC_OK and o["op"] != "put":
+            raise Stop("시스템 문서는 업데이터가 바꾸거나 넣기만 한다(빼지 않음): %s" % o["rel"])
         guard(o["rel"], core_ok=True)
         if o["op"] == "put" and not os.path.isfile(o["src"]):
             raise Stop("배포판 파일 없음: %s" % o["src"])

@@ -35,6 +35,9 @@ sys.path.insert(0, os.path.abspath(os.path.join(PLUGIN_ROOT, "..", "..", "..", "
 import roles  # noqa: E402
 _CONTENT = [p + "/*" for p in roles.group("content")]
 _SYSDOCS = [roles.find_note("설계노트") or roles.path("notes", "설계노트.md"), roles.find_note("사용자설명서") or roles.path("notes", "사용자설명서.md")]
+# 시스템 문서 둘(씨앗) — 업데이트가 판 해시 표로 가른다(11-30 «A»): 안 고친 판이면 새 판으로 · 고쳤으면 그대로 두고 알림 · 없으면 넣음.
+# 자리는 볼트마다 다를 수 있어 이름으로 찾는다(roles.find_note) · 표에는 지식 칸 안 그 이름의 모든 자리를 올린다.
+SYSDOC_NAMES = ("설계노트", "사용자설명서")
 
 # ── 층 분류. 위에서부터 먼저 맞는 것을 쓴다 ───────────────────────────────
 # 개인: 읽지도 않는다. 목록조차 만들지 않는다.
@@ -1181,6 +1184,8 @@ def core_zone(rel):
     """표에 오르는 자리 = 배포판이 실어 보낸 코어. 표에 없는 경로는 업데이터가 사용자가 만든 것으로 보고 손대지 않는다."""
     if any(rel.startswith(d) for d in DIST_PLUGINS) or rel == KNOWN_REL:
         return False
+    if rel.startswith(KNOWLEDGE + "/") and os.path.basename(rel)[:-3] in SYSDOC_NAMES and rel.endswith(".md"):
+        return True        # 시스템 문서 둘(씨앗) — 업데이트가 «안 고친 판»을 가르려고 판을 모은다
     lay = layer(rel)
     return lay in ("코어", L_CLAUDE) or (lay == "미분류" and rel.startswith((".claude/", "3_시스템/")))  # mf:allow-path
 
@@ -1418,6 +1423,7 @@ def update_plan(A, B):
             ops.append({"op": "put", "rel": r, "src": os.path.abspath(fa[r]), "why": WHY_SEED})
         elif lay in ("씨앗", "미분류") and (r not in fb or sha(fa[r]) != sha(fb[r])):
             notes.append("%s 층이라 넣지 않음: %s" % (lay, r))
+    sysdocs(A, B, known, ops, kept, stash)
     for r, vers in sorted(known.items()):
         if r not in fa and r in fb:
             if sha(fb[r]) in vers:
@@ -1426,6 +1432,45 @@ def update_plan(A, B):
                 kept.append(r + " (배포판이 뺐지만 사용자가 고쳤다)")
     write_text(done_p, json.dumps(done, ensure_ascii=False, indent=1) + "\n")
     return dict(head, ops=ops, notes=notes, conflicts=conflicts, kept=kept)
+
+
+def find_sysdoc(name, vault):
+    """시스템 문서 자리 — 역할 표(roles.json)로 찾고, 옛 판 볼트라 표가 없으면 지식 칸(2_지식)을 이름으로 훑는다(볼트 상대 · 없으면 None)."""
+    try:
+        return roles.find_note(name, vault=vault)
+    except (OSError, ValueError, KeyError):
+        pass
+    root = os.path.join(vault, "2_지식")  # mf:allow-path — 역할 표가 없는 옛 판 볼트의 지식 칸
+    want = name.lower() + ".md"
+    for dp, dns, fns in os.walk(root):
+        dns[:] = sorted(d for d in dns if not d.startswith("."))
+        for f in sorted(fns):
+            if f.lower() == want:
+                return os.path.relpath(os.path.join(dp, f), vault).replace("\\", "/")
+    return None
+
+
+def sysdocs(A, B, known, ops, kept, stash):
+    """시스템 문서 둘(설계노트·사용자설명서 · 씨앗) — walk 는 개인 칸에 안 들어가 따로 본다(이름으로 찾음 · 자리는 볼트마다 다를 수 있음).
+    없으면 넣음 · 견주는 내용(body = «관련 노트» 칸·줄바꿈 뺌)이 같으면 그대로 · 사용자 판이 과거 공개 판(표)과 같으면 새 판으로 ·
+    다르면(사용자가 고침) 그대로 두고 kept 에 «새 판 있음 · 내가 고친 판이라 그대로 둠 · 새 판 자리» 한 줄."""
+    for name in SYSDOC_NAMES:
+        ra = find_sysdoc(name, A)
+        if not ra:
+            continue
+        new = read_bytes(os.path.join(A, *ra.split("/")))
+        rb = find_sysdoc(name, B)
+        if not rb:
+            ops.append({"op": "put", "rel": ra, "src": os.path.abspath(os.path.join(A, *ra.split("/"))), "why": WHY_SEED})
+            continue
+        mine = read_bytes(os.path.join(B, *rb.split("/")))
+        if body(ra, mine) == body(ra, new):
+            continue
+        k = key_of(ra, mine)
+        if k in known.get(ra, {}) or k in known.get(rb, {}):
+            ops.append({"op": "put", "rel": rb, "src": os.path.abspath(os.path.join(A, *ra.split("/"))), "why": WHY_REPLACE})
+        else:
+            kept.append("%s (새 판 있음 · 내가 고친 판이라 그대로 둠 · 새 판 = %s)" % (rb, stash("새 판", rb, new)))
 
 
 def write_text(path, text):

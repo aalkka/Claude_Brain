@@ -52,6 +52,7 @@ PLACES = {  # 가리키기 자리 — ttscript.ts PLACE + 보기(지금 보는 �
     "바뀐파일": "", "승인": "", "상자모드": "", "글자칩": "", "그림칩": "", "창": "", "메뉴": "", "보기": "",
     "화면": "",  # 모듈 화면 안(E3 화면 문 · 0.43) — 이름 = 그 화면 HTML 의 data-tt
     "고르기창": "",  # 행위 고르기 같은 고르기 창(.prompt) — 줄 이름으로 가리킴 · 홈 단추와 «또는» 으로 이음(brain-base 0.46.2)
+    "공간": "",  # 공간 줄(가운데 탭 줄 왼쪽 번호·새 공간·닫은 공간) + 닫은 공간 창(brain-base 0.50.5)
 }
 WAITS = {  # 기다리기 동사 — ttscript.ts WAIT_VERBS
     "다음": "", "받은함": "", "보임": "", "사라짐": "", "늘어남": "", "연파일": "", "열림": "", "있음": "", "없음": "",
@@ -531,7 +532,7 @@ def check_chapter(path, module=None, mj=None, vault=None, ctx=None):
         picks = set()
         for spec in re.split(r"\s+또는\s+", st.get("가리키기").strip()) + [ln.strip()[4:].strip() for ln in st.all("풀이") if ln.strip().startswith("누르기 ")]:
             tm = TARGET.match(spec.strip())
-            if tm and tm.group(1) == "고르기창" and tm.group(2):
+            if tm and tm.group(1) == "고르기창" and tm.group(2) and not tm.group(2).startswith("✦ "):  # «✦ <주제>» = 주제 찾기 창의 권함 줄(행위 아님 · brain-base 0.50.5)
                 picks.add(tm.group(2))
         for nm in sorted(picks):
             aid = names.get(nm)

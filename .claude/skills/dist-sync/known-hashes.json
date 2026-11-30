@@ -179,10 +179,14 @@
 "10f8bf523d5c": "22a1e9e10f0cc2c3",
 "28815d3fd1f3": "f7511c688f417a14",
 "396ce5b2e4d5": "6fa62cdff2c2aea0",
+"c016b4ca5875": "8d0b3cb78b297010",
 "c1383b572f9e": "34ee34d108f8a656",
 "c1a6a7b1f3a7": "e7de3540165e4037",
 "c41db71d164c": "5da5d6e2c10f2aca",
 "d7189c38d662": "fd7ce028d99b551d"
+},
+".claude/skills/dist-sync/report.json": {
+"6b2a0e41ed51": "adb188e329e1f007"
 },
 ".claude/skills/dist-sync/scripts/ahead_check.py": {
 "918a4ab401a3": "85854b0e94092fb6",
@@ -205,6 +209,7 @@
 "beb38bff815d": "1e22b65409f22bd0",
 "cdc89037c474": "1bf081afa96f9bdb",
 "d46144b0a06c": "2d2f889802ffe96b",
+"f69b0747c66b": "bd83110c91052474",
 "fb408acda8bf": "c4e1b6b17ddac672",
 "ffa4bdeb3f36": "17c825d593f0f861"
 },
@@ -212,6 +217,7 @@
 "1547e609896b": "6c816c3fd8b6b127",
 "18421fabb136": "3d665993529d05a1",
 "2850f5376704": "9034358635ca9611",
+"31e4e5743076": "d46668a53b85f48f",
 "45d52089c612": "ba6082eba5b5b741",
 "4de506ccb99f": "c7c2dcca5cf95dc1",
 "5354177f4ee7": "785d1723d014c665",
@@ -259,12 +265,16 @@
 },
 ".claude/skills/dist-sync/scripts/extract.py": {
 "0d5800135346": "d243b6a00e9574ec",
+"65bf3c573e1b": "912b2bdea07d464a",
 "ba4a16a34616": "6dbe7129de500f39",
 "dc02cfbdbc72": "4bd7b9e181500aaf",
 "eaadc50a4691": "3cccb9f60105950b"
 },
 ".claude/skills/dist-sync/scripts/login_check.py": {
 "2ab8252383e1": "b933cc98421ea90d"
+},
+".claude/skills/dist-sync/scripts/modules_update.py": {
+"199cb85be105": "5aa072017a372e18"
 },
 ".claude/skills/dist-sync/scripts/privguard.py": {
 "05fd278bd615": "c3129e90ec1f9626",
@@ -283,6 +293,9 @@
 "e00a0e84fa71": "7c17c722874a39d0",
 "e866288cdfd8": "ac4f9da074fc036f"
 },
+".claude/skills/dist-sync/scripts/report.py": {
+"876317cbc992": "784719930b526413"
+},
 ".claude/skills/dist-sync/scripts/test_ahead_check.py": {
 "f5f2d3b5cd01": "32bd92aa94f49b61"
 },
@@ -297,12 +310,19 @@
 "c58da9823f4e": "f568ba62b044f419",
 "d84dafb8d9aa": "cefecc403de852f8"
 },
+".claude/skills/dist-sync/scripts/test_modules_update.py": {
+"75d4586a269f": "4ea8ec9f79134228"
+},
 ".claude/skills/dist-sync/scripts/test_privguard.py": {
+"03e9d8b29b40": "d63d0ffbc3e719c0",
 "5d4e24770651": "53626229abb032d3",
 "7c849087ad4a": "6fb7a686e59f2744",
 "beef4bfaf88a": "396f722d63239b10",
 "cfcc93e37d56": "a15b00a105560745",
 "f2c7f3871fc1": "e6cf2a8cd70357e7"
+},
+".claude/skills/dist-sync/scripts/test_report.py": {
+"dd3061231db7": "c8200cb3d046ae55"
 },
 ".claude/skills/dist-sync/ship.json": {
 "012744975a0c": "e4b808b59f35dfd6",
@@ -310,6 +330,7 @@
 "058ebb4f4e64": "4446eba2b9102c89",
 "12589c0bf00c": "3270ca21a6284d07",
 "17e659966de1": "a386029fdafe5558",
+"1887ef466b24": "86a76a8a36a44093",
 "33af8c76a19e": "bbfbc259d8812da5",
 "45ba403eb04d": "221426985b2cb1fb",
 "4ac3824a5d96": "fff9b7f12c4886ce",
@@ -351,7 +372,11 @@
 "ee4c7e3623bb": "a4f7d9c84a05fd6a",
 "fc60e208826f": "171c3768befc01a7"
 },
+".claude/skills/dist-sync/skills/report/SKILL.md": {
+"d22deaca8776": "3c5e3926eec5502e"
+},
 ".claude/skills/dist-sync/skills/update/SKILL.md": {
+"1540def452ce": "40a25f4cb114ec49",
 "157b92d6a016": "424a4f35ce08ebe0",
 "17cfb9f8b2a4": "82431770b0737e8a",
 "353286b86633": "431e11de8d1b93a3",
@@ -431,6 +456,7 @@
 "577205f6c65f": "24b1c8cefe263a7b",
 "65c4902b7506": "a9fe91c3a6d140ac",
 "97029742a3eb": "9d0c8898d990a992",
+"bda03cc2b42b": "3861d72abface198",
 "c9f5dcc127bd": "0b7cdfd12947582a",
 "e81fe45b4681": "c1d672e4f8eb403b"
 },
@@ -677,6 +703,7 @@
 "a81f04b3ce61": "6b6c3c1a1a7d228d",
 "abc7a724bb07": "be4b801c9286f3d4",
 "b06c0fd81dd6": "f481387188de2d0f",
+"b77a1652141c": "ec472b4ebcddb95d",
 "bb6aa0b85088": "2899845c991b8230",
 "bec332e9dd68": "a6f3fa955dc172f5",
 "d84483b32068": "064dd0c521283248",
@@ -707,8 +734,69 @@
 "f40767a30ff8": "356294e900bb53e5",
 "f4aae3d37bea": "e8d0e3776130a1b7"
 },
+"2_지식/notes/사용자설명서.md": {
+"037742aef82b": "dc0ce73cdf795cf1",
+"0f4e47cd9233": "8623c827aadb30bb",
+"0fda733e6901": "ce5ae677e4491e6d",
+"18519cf0307f": "063efac26e6a18bb",
+"3bc8976f8747": "c0f27c6743f62c92",
+"3be01f695dc1": "6744b593a4c26928",
+"436a78dcf15a": "f64bc053120dc2e2",
+"4c627143dfb8": "30ab6e858272c1c4",
+"701c30294031": "f74d3b80c299610d",
+"93722a419976": "5e24ef90d8449b71",
+"c894ed479281": "a487bc7946d97fa1",
+"cebebe97baaa": "98b7837072a56e6a",
+"d3200826aa3f": "e91af817089b6a07",
+"d9e591435be6": "da28c5cd6862368c",
+"e353758f576e": "3c288e2e76b51777"
+},
+"2_지식/notes/설계노트.md": {
+"040679578951": "dc1517f60b9324ce",
+"0a9cf6a845b9": "7493eb990ade8b38",
+"15612fb3b095": "b9d05ec0d831231d",
+"19baf117885c": "ce5ec71e4bd09478",
+"21461d0d25fa": "bb3a46914050ad71",
+"2334e091bf31": "8e9afeed1084c7bd",
+"26f0315c51a2": "da485f78e5d6468b",
+"4c7f60337f57": "51758d9b9895c18a",
+"780e8864c591": "f7e603636dc3f160",
+"79f453bed744": "00ec9db916edae8d",
+"80ca2a89665c": "82d698408c7f1954",
+"8659e66bad8d": "4fb6fcb4bfd350fc",
+"896f827f19e8": "6675f20c88352c72",
+"9543622dc69c": "1817accd7da5a6af",
+"9878d06bd008": "c1df269ff0b20f30",
+"9efd1f5c2809": "bdb07649c3859fd4",
+"b6f1db64b91e": "cb8479415bcd60b9",
+"b7fd911882c0": "5450572485906ddf",
+"b9714135ba43": "c874dbeaffab20bb",
+"bfa3c12c4727": "0addf901ff801b59",
+"c353a41ac499": "ad082e554db2073b"
+},
 "2_지식/원본 목록.base": {
 "5166b784252e": "1f2bc8b7d2a2e398"
+},
+"2_지식/일/외부뇌/사용자설명서.md": {
+"1a2e8a6137f3": "c76876431aa1c53a",
+"8962cf65dfe3": "2de5bdd27b932a4d",
+"8a41ad06a735": "0e656cdb47690244",
+"8c8c7c97c8d7": "2d1ec2b013cfba85",
+"91bef79a20f0": "a03f6faaff2d96a0",
+"9484ffc4771b": "9dda9c4bd8b87694",
+"ad1ca88d2499": "d1be164edb8ea183",
+"f437de951df1": "119788cfbbf9e247"
+},
+"2_지식/일/외부뇌/설계노트.md": {
+"14ff594a43e7": "b97b107aa9255b8f",
+"3457a7b69426": "2d94955bcba35fe7",
+"3fea370b332a": "3c87ae5211859bc6",
+"48914233b9bc": "87b5f912d9528d1b",
+"891c36570631": "17986fe9b7d710b0",
+"a27e43fe662e": "abc9e46109491187",
+"c4ddd63b0c98": "71d2f35a2e6d008a",
+"e179175b8997": "94a956c59dbe1fa3",
+"e32449789bd9": "cc54d07d9ae4b502"
 },
 "3_시스템/_eval/.gitkeep": {
 "e3b0c44298fc": "e69de29bb2d1d643"
@@ -2257,6 +2345,6 @@
 "ee6ae77ae203": "d168445d9c0c3e26"
 }
 },
-"rev": "adbcb3033a63",
+"rev": "19ecc8ac7d00",
 "schema": 1
 }

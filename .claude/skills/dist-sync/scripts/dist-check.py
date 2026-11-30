@@ -32,6 +32,7 @@
      그림은 OCR 글자로 · 개인 꼴 파일(leak-*·mobility-leak·anon-pairs·not-shipped)이 배포판에 실렸으면 센다
   ⑩ 이력 — push 될 커밋의 blob·커밋 글·작성자(셈에 듦) · 원격의 지난 이력 전체(이미 공개 · 목록만 · 고치려면 강제 push = 사람 몫).
      blob 단위 · 본 blob 은 꼴 판마다 담아 둔다(history-scan.json · 처음 한 번 ~30초 · 그 뒤 ~1.5초)
+  ⑪ README «공개된 모듈» 목록 ≠ report.json «갈래»·«설명»(볼트·배포판 둘 다) — 고치기 = readme_modules.py(같은 함수)
 배포판 worktree = 볼트 저장소의 worktree 가운데 `dist-sync` 가지 · 없으면(제작자 볼트가 아니면) 잴 것이 없다.
 """
 import argparse
@@ -859,6 +860,7 @@ def check(A=VAULT, B=None, do_fetch=False, ship_path=None):
     gaps, res["external"] = external_gaps(A, B, ack)
     annotate(A, B, res["unsynced"], dist_texts(B), gaps, ack)
     res["contracts"] = contract_gaps(A, B)
+    res["readme_modules"] = readme_gaps(A, B)
     res["leaks"] = tree_leaks(A, B)
     res["history"] = history_leaks(A, B, res["upstream"])
     return res
@@ -874,6 +876,20 @@ def contract_gaps(A, B):
     except (OSError, ValueError, KeyError, ImportError) as e:
         return ["못 잼(%s)" % type(e).__name__]
     return ["%s → %s %s" % (b["module"], b["file"], "파일 없음" if b["missing"] is None else "이름 없음 " + ", ".join(b["missing"])) for b in broken]
+
+
+def readme_gaps(A, B):
+    """⑪ README «공개된 모듈» 목록 = report.json «갈래»·«설명» — 볼트·배포판 둘 다 잰다 → ["볼트 · 글" …]"""
+    s = importlib.util.spec_from_file_location("dist_readme_modules", os.path.join(HERE, "readme_modules.py"))
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    out = []
+    for tag, root in (("볼트", A), ("배포판", B)):
+        try:
+            out += ["%s · %s" % (tag, g) for g in m.gaps(root)]
+        except (OSError, ValueError) as e:
+            out.append("%s · 못 잼(%s)" % (tag, type(e).__name__))
+    return out
 
 
 def make_paths(A, ship_path=None):
@@ -950,7 +966,7 @@ def pending_leaks(r):
 
 def total(r):
     return (len(r["unsynced"]) + len(r["unpushed"]) + len(r["uncommitted"]) + len(r["remote_only"]) + len(r.get("external", []))
-            + len(r.get("contracts", [])) + scope(r) + len(r.get("leaks", [])) + pending_leaks(r))
+            + len(r.get("contracts", [])) + len(r.get("readme_modules", [])) + scope(r) + len(r.get("leaks", [])) + pending_leaks(r))
 
 
 def todo(r):
@@ -969,6 +985,8 @@ def todo(r):
         t.append("바깥 설정 안내 채우기")
     if r.get("contracts"):
         t.append("모듈 계약 맞추기(코어 이름을 싣거나 모듈을 고침)")
+    if r.get("readme_modules"):
+        t.append("README 모듈 목록 맞추기(readme_modules.py)")
     if r.get("leaks"):
         t.append("배포판에 남은 개인 값 고치기(다음 배포판 적용)")
     if pending_leaks(r):
@@ -993,7 +1011,7 @@ def summary(r):
              ("만드는 길 없는 개인 파일", len(r.get("make") or [])), ("층 어긋남", len(r.get("layer_gaps", []))),
              ("씨앗 낡음", stale(r)), ("안 올린 고침", len(r["unsynced"]) - stale(r)), ("커밋 안 함", len(r["uncommitted"])),
              ("push 안 함", len(r["unpushed"])), ("받을 것", len(r["remote_only"])),
-             ("안내 없는 바깥 설정", len(r.get("external", []))), ("모듈 계약 어긋남", len(r.get("contracts", []))),
+             ("안내 없는 바깥 설정", len(r.get("external", []))), ("모듈 계약 어긋남", len(r.get("contracts", []))), ("README 모듈 목록 어긋남", len(r.get("readme_modules", []))),
              ("배포판에 남은 개인 값", len(r.get("leaks", []))), ("올릴 커밋의 개인 값", pending_leaks(r))]
     pub = (r.get("history") or {})
     pub_n = len(pub.get("published", [])) + len(pub.get("commits_published", []))
@@ -1052,6 +1070,9 @@ def report(r):
     L += ["   - %s:%d (blob %s · 처음 커밋 %s · 판 %d%s) — %s · %s" % (x["path"], x["line"], x["blob"], x.get("commit") or "?", x.get("versions", 1), " · 지금 트리에도" if x.get("now") else " · 지난 이력만",
                                                       x["label"], x["text"][:60]) for x in h.get("published", [])]
     L += ["   - 커밋 %s — %s · %s" % (x["commit"], x["label"], x["text"][:60]) for x in h.get("commits_published", [])]
+    rm = r.get("readme_modules", [])
+    L.append("⑪ README 모듈 목록 ≠ report.json 갈래 %d" % len(rm))
+    L += ["   - " + c for c in rm]
     L.append(summary(r))
     return "\n".join(L)
 

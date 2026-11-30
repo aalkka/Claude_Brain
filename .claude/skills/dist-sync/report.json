@@ -1,7 +1,10 @@
 {
- "_": "문제 보고(scripts/report.py) 대상 갈래 — 갈래 이름 → 공개 저장소. «본체» 는 template.json «주소» 첫째를 쓴다(여기 안 적음). 모듈 갈래 = 그 모듈 폴더(.claude/skills/<이름>) 이름 · 저장소 = 그 모듈을 받는 공개 저장소. 갈래를 더하면 inbox 도 그 저장소를 읽는다. 라벨 = 보고 이슈에 붙이는 라벨(저장소에 먼저 만들어 둔다 — 없으면 라벨 없이 낸다).",
+ "_": "문제 보고(scripts/report.py) 대상 갈래 — 갈래 이름 → 공개 저장소. «본체» 는 template.json «주소» 첫째를 쓴다(여기 안 적음). 모듈 갈래 = 그 모듈 폴더(.claude/skills/<이름>) 이름 · 저장소 = 그 모듈을 받는 공개 저장소. 갈래를 더하면 inbox 도 그 저장소를 읽는다. 라벨 = 보고 이슈에 붙이는 라벨(저장소에 먼저 만들어 둔다 — 없으면 라벨 없이 낸다). 설명 = 모듈 이름 → README «공개된 모듈» 표에 보일 한 줄(갈래와 짝 · readme_modules.py 가 README 를 맞추고 dist-check ⑪ 이 어긋남을 막는다).",
  "라벨": "auto-report",
  "갈래": {
   "mobility": "https://github.com/aalkka/Mobility-Brain_Module"
+ },
+ "설명": {
+  "mobility": "폰·태블릿에서 PC 볼트를 보고 찾고 적는다 — 볼트 서버 · 폰 앱(알림·공유·위젯 · Android) · 폰 옵시디언 연결"
  }
 }

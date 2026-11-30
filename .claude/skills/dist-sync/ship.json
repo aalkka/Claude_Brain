@@ -112,6 +112,10 @@
    "3_시스템/tutorial/5-지운-것-되살리기.md",
    "3_시스템/tutorial/6-마감과-주제.md",
    "3_시스템/tutorial/7-기록과-이어-가기.md",
+   "3_시스템/tutorial/9-주제-붙이기.md",
+   "3_시스템/tutorial/10-공간.md",
+   "3_시스템/tutorial/연습 회의 메모.md",
+   "3_시스템/tutorial/연습 실험 메모.md",
    "3_시스템/tutorial/연습-주제.md",
    "3_시스템/tutorial/찾아보기.md",
    "3_시스템/tutorial_lint.py"
@@ -183,6 +187,7 @@
    "3_시스템/_eval/subguard/fake_claude.py",
    "3_시스템/_eval/subguard_check.py",
    "3_시스템/_eval/update_sim.py",
+   "3_시스템/_eval/fileops_sysdoc_check.py",
    "3_시스템/_eval/vault-baseline.py",
    "3_시스템/_eval/work_check.py"
   ],
