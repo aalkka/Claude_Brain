@@ -1,0 +1,6 @@
+{
+  "name": "study-helper",
+  "description": "외부뇌 학습자료 모듈 — 무손실 정리 · 도해 · 모의고사 · 채점 · 풀이 · 실험 기록시트",
+  "version": "0.4.0",
+  "author": { "name": "aalkka" }
+}

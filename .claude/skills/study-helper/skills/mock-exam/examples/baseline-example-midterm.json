@@ -1,0 +1,71 @@
+{
+  "pledge_key": "On my honor as a student",
+  "problems": [
+    {
+      "n": 1,
+      "title": "Basics",
+      "pt": 20,
+      "subitems": 5,
+      "display_eqs": 4,
+      "verbs": {
+        "derive": 2,
+        "verify": 2,
+        "state": 5
+      }
+    },
+    {
+      "n": 2,
+      "title": "Electric field of a charged ring",
+      "pt": 25,
+      "subitems": 4,
+      "display_eqs": 6,
+      "verbs": {
+        "derive": 2,
+        "verify": 2,
+        "state": 3
+      }
+    },
+    {
+      "n": 3,
+      "title": "Flux quantization in a superconducting ring",
+      "pt": 25,
+      "subitems": 5,
+      "display_eqs": 5,
+      "verbs": {
+        "derive": 5,
+        "verify": 4,
+        "state": 5
+      }
+    },
+    {
+      "n": 4,
+      "title": "Toroidal surface",
+      "pt": 30,
+      "subitems": 5,
+      "display_eqs": 37,
+      "verbs": {
+        "derive": 7,
+        "verify": 4,
+        "state": 1
+      }
+    }
+  ],
+  "n_problems": 4,
+  "points": [
+    20,
+    25,
+    25,
+    30
+  ],
+  "total_points": 100,
+  "total_subitems": 19,
+  "exam_display_eqs": 52,
+  "solution_display_eqs": 39,
+  "given_over_derived": 1.333,
+  "verbs_total": {
+    "derive": 16,
+    "verify": 12,
+    "state": 14
+  },
+  "figures": 2
+}

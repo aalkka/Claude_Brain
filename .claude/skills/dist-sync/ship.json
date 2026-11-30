@@ -277,6 +277,9 @@
   "모듈 · module-forge": [
    ".claude/skills/module-forge/"
   ],
+  "모듈 · study-helper": [
+   ".claude/skills/study-helper/"
+  ],
   "본체 · 스킬": [
    ".claude/skills/VENDOR.txt",
    ".claude/skills/canvas/",

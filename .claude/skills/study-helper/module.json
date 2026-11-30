@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "touches": [
+    "2_지식/modules/study-helper/",
+    "3_시스템/_index/study-helper/"
+  ],
+  "forbids": [
+    "1_수집/**"
+  ],
+  "writes_config": [],
+  "invocation": "model",
+  "surfaces": {
+    "skills": ["grade", "illustrate", "ingest-lecture", "labsheet", "mock-exam", "solve"],
+    "hooks": [],
+    "mcp": []
+  },
+  "contributes": {
+    "tutorial": ".claude/skills/study-helper/tutorial",
+    "manual": [{"file": ".claude/skills/study-helper/manual/설명서-study-helper.md", "name": "공부 도구", "gist": "풀이 · 채점 · 모의고사 · 기록시트 · 강의 정리 · 도해"}],
+    "doctor": ["{py}", ".claude/skills/study-helper/scripts/doctor.py"]
+  }
+}

@@ -55,7 +55,7 @@ PERSONAL = [
     "3_시스템/ledger/*", "2_지식/장부.md",  # mf:allow-path
     # 2026-11-03 볼트 개혁 반영 — 개인 일정 · 옛 노트 자리 · 제작자 모듈(eye = 개인 프로젝트 · study-helper = 공개 저장소가 따로)
     # 학교 수집(LMS·공지 조리법·판정)·보고서 대본은 특정 학교·과제에 묶여 있다 · 행위는 optional 이라 없어도 고장이 아니다
-    "2_지식/일정/*", "2_지식/notes/*", ".claude/skills/eye/*", ".claude/skills/study-helper/*",  # mf:allow-path
+    "2_지식/일정/*", "2_지식/notes/*", ".claude/skills/eye/*",  # mf:allow-path  (study-helper 는 11-30 본체 흡수 · ship.json «모듈 · study-helper» · 개인 수업 대본은 ack)
     "3_시스템/lms/*", "3_시스템/lms-*", "3_시스템/collect/*",  # mf:allow-path  (수집 엔진 web-collect·notice-filter 는 코어로 · 11-09)
     "3_시스템/sort/*",  # mf:allow-path  (분류 체계·태그 사전 = 사용자 것 · 빈 틀 = 3_시스템/sort-examples · 11-19)
     "3_시스템/collect-ext/ext-state.json", "3_시스템/collect-ext/known-*.json",  # mf:allow-path  (확장 폴더의 PC 파생물 · 출처 호스트·과목 번호 · .gitignore 와 같음 · S7 — 폴더째 실리는 collect-ext/ 안이라 ① 에 «새 파일»로 떴다)
