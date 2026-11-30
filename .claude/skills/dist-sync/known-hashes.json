@@ -47,6 +47,7 @@
 ".claude/skills/collect_desk/scripts/collect_desk.py": {
 "05b98a2a2bef": "3ad93db8ee1f2a16",
 "2679ecd411cf": "2da29fb18fb4c145",
+"362b71022655": "5921f2f22f49ae20",
 "3e875d8d8faf": "1d5122a857185535",
 "47eba9e0e411": "3dca320f3c0b37f5",
 "550df6050b16": "8dc80de98e4016f7",
@@ -511,6 +512,7 @@
 "4b2165dff318": "7516674478fbc5fe"
 },
 ".claude/skills/self_sleep/module.json": {
+"3531ae1625ed": "cda3839444ba0905",
 "dd8f4aa61064": "8e6f27e145574339"
 },
 ".claude/skills/self_sleep/outside.json": {
@@ -530,6 +532,7 @@
 "82e3d18e40fc": "ff0285d78e4396d6"
 },
 ".claude/skills/self_sleep/scripts/self_sleep.py": {
+"a8b0416a0ad1": "c441766cf388c565",
 "c82d3f3c1ee0": "e5ea76d35eb76eae"
 },
 ".claude/skills/self_sleep/scripts/setup.ps1": {
@@ -794,6 +797,7 @@
 "6eb63d340b33": "7cf0ecd4c81a7097",
 "7239a8fb0f93": "0af2f3b6f94806b6",
 "7a68930605ca": "ef22e23c918940dc",
+"9bd46daaaf8a": "b8eb5e622ba4283f",
 "bc6dbd18e86e": "13e032669c3169df",
 "c9ab4ee857d1": "07189a0a794c98ed",
 "d4a22e11f5eb": "a0cfb3473fa99577",
@@ -1831,6 +1835,7 @@
 "2854f3382520": "6995d157076d5682",
 "3571b7e7d79c": "462fd3612c8454c8",
 "35a39084af0e": "e218f87cd51abb9e",
+"5099ea217bd6": "91fc0a16a7307e41",
 "586d4af073aa": "3d212746b35a29c9",
 "6024d4e820ac": "65ae8a82025d889c",
 "70fc513768b7": "5eef6da42a7b0b24",
@@ -2234,6 +2239,6 @@
 "ee6ae77ae203": "d168445d9c0c3e26"
 }
 },
-"rev": "c455d4947a6a",
+"rev": "9cdb06bfad70",
 "schema": 1
 }
