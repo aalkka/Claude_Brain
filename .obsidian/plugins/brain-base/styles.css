@@ -583,3 +583,16 @@ body.bb-gating .status-bar { display: none; }
 .bb-gate-defer-ic { display: flex; }
 .bb-gate-defer-ic svg { width: 14px; height: 14px; }
 .bb-gate-defer.is-busy { opacity: 0.6; }
+
+/* 주제 추천(0.50) — 노트 제목 아래 한 줄(A) · 홈 «주제 없음» 칸(C) · 초안 1차 A+C */
+.bb-ts-line { display: flex; align-items: center; gap: 6px; min-height: 26px; margin: 0 0 8px; color: var(--text-faint); font-family: var(--font-interface); }
+.bb-ts-ic { display: flex; }
+.bb-ts-ic svg { width: 14px; height: 14px; }
+.bb-ts-chip { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border: 1px solid var(--background-modifier-border); border-radius: 11px; font-size: var(--font-ui-small); max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bb-ts-chip.is-rec { border-style: dashed; border-color: var(--interactive-accent); color: var(--text-accent); cursor: pointer; }
+.bb-ts-chip.is-rec:hover { background: var(--background-modifier-hover); }
+.bb-ts-chip.is-set { border-color: var(--interactive-accent); color: var(--text-normal); }
+.bb-ts-line .bb-ts-more { visibility: hidden; }
+.bb-ts-line:hover .bb-ts-more { visibility: visible; }
+.bb-tp-row.bb-ts-row .bb-tp-flair { color: var(--text-accent); }
+.bb-tp-row.bb-ts-row:hover:has(.bb-tp-start) .bb-tp-flair { display: inline; }

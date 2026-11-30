@@ -1,6 +1,6 @@
 ---
 name: outside
-description: 볼트 밖 설정(파이썬·git·옵시디언·Claude 로그인·윈도우·크롬 등)이 이 PC 에 됐는지 재고, 안 된 것을 Claude 가 하거나 처음 쓰는 사람을 한 단계씩 안내한다. "바깥 설정 점검"·"설치 확인해 줘"·"뭐 더 설치해야 해?"·"처음 설정 도와줘"·건강 줄 «볼트 밖 설정 안 됨» 에 발동. 첫 설치(setup-interview)와 업데이트(update) 끝에도 이 절차를 쓴다. ⛔ 배포판 받기·올리기는 update·publish.
+description: 볼트 밖 설정(파이썬·git·옵시디언·Claude 로그인·윈도우·크롬 등)이 이 PC 에 됐는지 재고, 안 된 것을 Claude 가 하거나 처음 쓰는 사람을 한 단계씩 안내한다. "바깥 설정 점검"·"설치 확인해 줘"·"뭐 더 설치해야 해?"·"처음 설정 도와줘"·건강 줄 «볼트 밖 설정 안 됨» 에 발동. 첫 설치(setup-interview)·업데이트(update) 끝에도 쓴다. ⛔ 배포판 받기·올리기는 update·publish.
 ---
 # /dist-sync:outside — 볼트 밖 설정 점검·안내
 

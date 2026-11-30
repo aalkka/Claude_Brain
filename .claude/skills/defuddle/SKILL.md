@@ -1,6 +1,6 @@
 ---
 name: defuddle
-description: 웹페이지를 광고·메뉴를 뺀 마크다운으로 읽는다(`defuddle parse <url> --md`). URL·문서·블로그를 읽거나 분석할 때 WebFetch 대신 쓴다. `.md` 로 끝나는 URL 은 WebFetch 로.
+description: 웹 주소(http·https)를 읽는 요청이면 WebFetch·Agent 보다 먼저 이 스킬을 부른다 — «이 페이지 읽어·요약해·봐 줘»·URL 을 붙인 질문·문서·블로그·뉴스. 광고·메뉴를 뺀 마크다운(`defuddle parse <url> --md`)이라 토큰이 적다. ⛔ `.md` 로 끝나는 URL 만 WebFetch.
 ---
 
 # Defuddle

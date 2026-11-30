@@ -40,7 +40,7 @@ const CANDP = "3_시스템/collect/candidates/candidates.json"; // 후보 자리
 fs.rmSync(TV, { recursive: true, force: true });
 for (const r of [MOD, "3_시스템/views.json", "3_시스템/collect", "3_시스템/tutorial", "3_시스템/collect-ext/manifest.json", "3_시스템/_index/collect/web.log", "3_시스템/_index/collect/평가.json", "3_시스템/_index/수집-대기열.md", "2_지식/modules/mobility/알림-설정.md", "2_지식/일/외부뇌/자격-카드.md", "2_지식/일정",
   ...(BREC ? [BUNITS, BREC.manifest ? SREL(BREC.manifest) : BSTATE + "/manifest.json", BSTATE + "/auto.log", BSTATE + "/runs"] : [])]) cp(r);
-for (const f of ["brain.py", "roles.py", "roles.json", "collectlib.py", "collect-schedule.py", "fileops.py", "claude_bin.py", "schedule.py", "lms-schedule.py", "web-collect.py", "notice-filter.py"]) cp("3_시스템/" + f);
+for (const f of ["brain.py", "roles.py", "roles.json", "collectlib.py", "collect-schedule.py", "fileops.py", "claude_bin.py", "schedule.py", "lms-schedule.py", "web-collect.py", "notice-filter.py", "nowin.py", "options.py", "options.registry.json", "sort.py", "netfetch.py", "filecheck.py"]) cp("3_시스템/" + f);   // nowin = brain.py main 이 먼저 부름(없으면 모든 행위가 ModuleNotFoundError · 11-30) · options = 크롬 띄우기·PC 깨우기 값
 cp(".claude/skills/mobility/scripts/alarms.py");   // 폰 알림 엔진 = mobility(11-16 · 없으면 수집 창이 «알림» 칸을 안 그림)
 for (const f of fs.readdirSync(path.join(REAL, "3_시스템/_index/collect"))) if (f.endsWith(".json")) cp("3_시스템/_index/collect/" + f);
 fs.writeFileSync(path.join(TV, "3_시스템/ingest_vision.py"), "def subscription():\n    return '시험 멈춤'\n"); // 판정은 구독 관문에서 멈춘다 — claude 를 안 부른다
@@ -188,7 +188,9 @@ try {
   await ev(`[...document.querySelectorAll('.bb-tt-card button')].find((b) => b.textContent === '닫기')?.click(); return 1`);
   await sleep(600);
   if (await ev(`return !!${T}.ch`)) await ev(`${T}.stop(); return 1`); // 멈춘 장도 연습 자료를 치우고 진짜 화면을 잰다
-  ok("튜토리얼 끝 = 화면이 닫힘", await until(() => ev(`return app.workspace.getLeavesOfType('brain-module-view').length === 0`)));
+  // 끝 카드는 다음 장이 있으면 «닫기» 대신 «N장 …» 단추 — 그때는 stop() 이 같은 일(바탕 tutorial.ts drawEnd) · stop() 은 화면을 닫지 않고 연습 화면을 진짜 자료로 돌린다(setPractice(null) · 11-30)
+  if (await ev(`return !!${T}.ch`)) await ev(`${T}.stop(); return 1`);
+  ok("튜토리얼 끝 = 연습을 치움(장 닫힘 · 화면은 진짜 자료로)", await until(() => ev(`return !${T}.ch && !${T}.step`)));
   // 남은 화면(연습 자료)이 있으면 닫는다 — 아래 줄들이 연습 화면을 눌러 진짜 쓰기가 안 일어나지 않게(11-30)
   await ev(`app.workspace.getLeavesOfType('brain-module-view').forEach((l) => l.detach()); return 1`);
   await sleep(600);
@@ -217,8 +219,9 @@ try {
   ok("확장 칸 = 새 판 · 옛 판 표시 없음", tm.includes(extNew) && !tm.includes("옛 판"));
   ok("지금 받기 단추 있음", await has(`[data-fetch="${BID}"]`));
   await openPop();
-  ok("톱니 작은 창 = PC 깨우기·크롬 띄우기·자동 판정·전체", await until(async () => (await inFrame(`return [...document.querySelectorAll('.pop span')].map(x=>x.textContent).join('·')`)) === "PC 깨우기·크롬 띄우기·자동 판정·전체"));
+  ok("톱니 작은 창 = PC 깨우기·크롬 띄우기·자동 판정·전체", await until(async () => (await inFrame(`return [...document.querySelectorAll('.pop > span:not(.hint)')].map(x=>x.textContent).join('·')`)) === "PC 깨우기·크롬 띄우기·자동 판정·전체"));
   fs.writeFileSync(path.join(runsDir, "lms-run-시험판.json"), JSON.stringify({ kind: "status", login: "ok", at: Date.now(), version: "0.0.1" }));
+  fs.appendFileSync(path.join(TV, "3_시스템/_index/collect/web.log"), "\n");   // 로그인 출처 상태 자리(_index/<id>)는 화면 감시 밖 — 실제로는 15분 반영이 _index/collect 를 써서 다시 그림 · 그 흉내(11-30)
   ok("옛 판 = 표시 · 지금 받기 단추 없음", await until(async () => (await text()).includes("옛 판") && !(await has(`[data-fetch="${BID}"]`))));
   fs.writeFileSync(path.join(runsDir, "lms-run-시험판.json"), JSON.stringify({ kind: "status", login: "ok", at: Date.now(), version: extNew }));
   await until(() => has(`[data-fetch="${BID}"]`));
@@ -272,6 +275,8 @@ try {
   ok("뺄 말 뺌", await until(() => !J(RC).filter.title_skip.includes("지울말")));
 
   await click(`[data-edit="${SCI}"]`);   // 받기 칸 연필(11-12) — 주기 고르기는 바꾸기 칸 안
+  await sleep(400);
+  if (!(await has(`[data-hours="${SCI}"]`)) && (await has(`[data-mode="${SCI}"][data-v="every"]`))) await click(`[data-mode="${SCI}"][data-v="every"]`);   // 진짜 출처 사본이 시각 예약(at)이면 주기 칸이 없다 → «주기»로 바꾼 뒤 잰다(11-30)
   await until(() => has(`[data-hours="${SCI}"]`));
   await inFrame(`const t=document.querySelector('[data-hours="${SCI}"]'); t.value='12'; t.dispatchEvent(new Event('change',{bubbles:true})); return 1`);
   ok("주기", await until(() => J(RC).recheck_hours === 12));

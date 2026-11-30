@@ -47,7 +47,9 @@ def run(args, timeout):
 
 
 def core_gate():
-    log = git("log", "--since=7 days ago", "--format=%h %cs %s", "--", *CORE)
+    # 받은 배포판 이력(dist/main 에 든 커밋)은 이 볼트 게이트를 안 거친 것이 맞다 — 빼고 센다(11-30 · 새로 받은 볼트에서 «발동 0» 거짓 경보)
+    recv = ["HEAD", "--not", "refs/remotes/dist/main"] if git("rev-parse", "--verify", "-q", "refs/remotes/dist/main") else []
+    log = git("log", "--since=7 days ago", "--format=%h %cs %s", *recv, "--", *CORE)
     lines = [x for x in log.split("\n") if x]
     anon = [x for x in lines if " session:" in x]
     out = [f"- 코어 변경 커밋 {len(lines)} · 그중 `session:` {len(anon)}"]

@@ -1202,4 +1202,7 @@ def main():
 
 
 if __name__ == '__main__':
+    for _s in (sys.stdout, sys.stderr):   # 한국어 윈도(cp949) 파이프에서 «»·— 같은 글자로 죽지 않게(11-30)
+        if hasattr(_s, "reconfigure"):
+            _s.reconfigure(encoding="utf-8")
     main()

@@ -390,6 +390,9 @@ def week(days=7):
 
 
 if __name__ == '__main__':
+    for _s in (sys.stdout, sys.stderr):   # 한국어 윈도(cp949) 파이프에서 «»·— 같은 글자로 죽지 않게(11-30)
+        if hasattr(_s, "reconfigure"):
+            _s.reconfigure(encoding="utf-8")
     if os.environ.get('SCHEDULE_DIR'):  # 시험용 — 일정 폴더만 바꿔 읽는다(build 는 쓰지 않음)
         SCHED_DIR = os.environ['SCHEDULE_DIR']
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'build'

@@ -56,6 +56,20 @@ def warm_roots(url, timeout=20):
     return True
 
 
+def _note(msg):
+    """다시 시도 기록 한 줄(stderr) — stdout(JSON 등)은 안 더럽힘 · cp949 콘솔·stderr 없음(pyw)에서도 안 죽음."""
+    if sys.stderr is None:
+        return
+    try:
+        print(msg, file=sys.stderr, flush=True)
+    except Exception:
+        try:
+            sys.stderr.buffer.write(msg.encode(getattr(sys.stderr, "encoding", None) or "utf-8", "replace") + b"\n")
+            sys.stderr.flush()
+        except Exception:
+            pass
+
+
 def urlopen(req, timeout=30, context=None):
     """urllib.request.urlopen 과 같다 — 인증서 실패면 윈도 루트 받기(warm_roots) 뒤 새 SSL 문맥으로 한 번 더."""
     try:
@@ -65,17 +79,23 @@ def urlopen(req, timeout=30, context=None):
             raise
         url = req.full_url if isinstance(req, urllib.request.Request) else str(req)
         # 이 호스트를 이미 받아 봤으면(같은 일의 앞 받기 · 예: robots.txt) PowerShell 없이 다시 시도만 — 윈도가 루트를 조금 늦게 넣는다(11-30 probe 잼)
-        if not warm_roots(url) and urllib.parse.urlsplit(url).netloc not in _warmed:
+        host = urllib.parse.urlsplit(url).netloc
+        warmed = warm_roots(url)
+        if not warmed and host not in _warmed:
             raise
         last = e
-        for wait in (0, 1, 2, 4):
+        for n, wait in enumerate((0, 1, 2, 4), 1):
             time.sleep(wait)
             try:
-                return urllib.request.urlopen(req, timeout=timeout, context=ssl.create_default_context())
+                r = urllib.request.urlopen(req, timeout=timeout, context=ssl.create_default_context())
+                _note("netfetch: %s 인증서 실패 → 루트 받기%s → 다시 %d 됨" % (host, "" if warmed else "(앞에서 함)", n))
+                return r
             except (urllib.error.URLError, ssl.SSLError) as e2:
                 if not cert_failed(e2):
+                    _note("netfetch: %s 인증서 실패 → 루트 받기%s → 다시 %d 다른 오류" % (host, "" if warmed else "(앞에서 함)", n))
                     raise
                 last = e2
+        _note("netfetch: %s 인증서 실패 → 루트 받기%s → 다시 4 모두 실패" % (host, "" if warmed else "(앞에서 함)"))
         raise last
 
 

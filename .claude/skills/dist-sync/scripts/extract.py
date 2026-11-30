@@ -48,6 +48,8 @@ def plan(vault):
         if lay not in ("코어", dd.L_CLAUDE, "미분류") or rel == dd.KNOWN_REL:
             continue
         if lay != dd.L_CLAUDE and dd.shipped(ship, rel) is None:
+            if lay == "코어" and not dc.acked(ack, rel, dd.sha(p)):   # 끝 검사(11-30): 볼트에만 있고 ship.json·ack 어디에도 없는 코어 파일 = 투영이 말없이 빠뜨림 → 줄로 알린다
+                left.setdefault("설명 안 됨(ship.json·ack 에 없음)", []).append(rel)
             continue
         if dc.acked(ack, rel, dd.sha(p)):
             left["고정(ack)"].append(rel)
@@ -57,7 +59,8 @@ def plan(vault):
         picked[rel] = p          # 저장소 판이 같은 자리 볼트 판보다 앞선다
     # 끝 검사(11-30): ship.json «본체» 기능에 적힌 파일이 볼트에 있는데 안 뽑히면 멈춘다 — ack «자리째»와 엇갈려 본체 파일 둘이 공개판에서 빠졌다(열여섯째)
     miss = sorted(x for x, feat in (ship or {}).items() if feat.startswith("본체") and not x.endswith("/")
-                  and os.path.isfile(os.path.join(vault, *x.split("/"))) and x not in picked)
+                  and os.path.isfile(os.path.join(vault, *x.split("/"))) and x not in picked
+                  and dc.ack_key(ack.get(x)) in (None, dc.ALWAYS))   # 판 ack(이 판은 안 싣고 배포판 익명판을 지킴)은 빠짐이 아니다(11-30 · 진단 기록 셋이 멈춤)
     if miss:
         raise SystemExit("ship.json 본체인데 투영에서 빠짐 %d — %s (ack «자리째»와 엇갈리면 ack 쪽을 고친다)" % (len(miss), " · ".join(miss[:8])))
     return picked, left
