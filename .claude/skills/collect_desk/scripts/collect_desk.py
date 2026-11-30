@@ -1142,9 +1142,10 @@ def judge_source(sid):
         if sort_on() and os.path.exists(os.path.join(SYS, 'sort.py')):    # S4 — 그 자리에 걸린 체계 전부(한 대상 한 호출 · 황금만 대기도) · 엔진 오류(3)면 옛 길
             r = subprocess.run([sys.executable, os.path.join(SYS, 'sort.py'), 'judge', '--place', sid, '--yes'], cwd=VAULT, capture_output=True,
                                encoding='utf-8', errors='replace', creationflags=NO_WINDOW, env=dict(os.environ, PYTHONIOENCODING='utf-8'))
-            if r.returncode == 0:
+            none = r.returncode == 0 and ' 판정 대기 0건 ' in (r.stdout or '')   # 이 자리에 걸린 체계가 없음(새 볼트 · 11-30 잼) → 옛 길(공지 판정) — 아니면 «판정» 단추가 아무것도 안 하고 됨으로 끝났다
+            if r.returncode == 0 and not none:
                 return
-            if r.returncode != 3:
+            if r.returncode not in (0, 3):
                 raise Refuse((r.stderr or r.stdout or f'sort.py rc={r.returncode}').strip()[-200:])
         engine('notice-filter.py', 'extract', '--source', post)
 

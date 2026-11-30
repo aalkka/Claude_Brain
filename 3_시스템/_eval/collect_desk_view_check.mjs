@@ -40,7 +40,7 @@ const CANDP = "3_시스템/collect/candidates/candidates.json"; // 후보 자리
 fs.rmSync(TV, { recursive: true, force: true });
 for (const r of [MOD, "3_시스템/views.json", "3_시스템/collect", "3_시스템/tutorial", "3_시스템/collect-ext/manifest.json", "3_시스템/_index/collect/web.log", "3_시스템/_index/collect/평가.json", "3_시스템/_index/수집-대기열.md", "2_지식/modules/mobility/알림-설정.md", "2_지식/일/외부뇌/자격-카드.md", "2_지식/일정",
   ...(BREC ? [BUNITS, BREC.manifest ? SREL(BREC.manifest) : BSTATE + "/manifest.json", BSTATE + "/auto.log", BSTATE + "/runs"] : [])]) cp(r);
-for (const f of ["brain.py", "roles.py", "roles.json", "collectlib.py", "collect-schedule.py", "fileops.py", "claude_bin.py", "schedule.py", "lms-schedule.py", "web-collect.py", "notice-filter.py", "nowin.py", "options.py", "options.registry.json", "sort.py", "netfetch.py", "filecheck.py"]) cp("3_시스템/" + f);   // nowin = brain.py main 이 먼저 부름(없으면 모든 행위가 ModuleNotFoundError · 11-30) · options = 크롬 띄우기·PC 깨우기 값
+for (const f of ["brain.py", "roles.py", "roles.json", "collectlib.py", "collect-schedule.py", "fileops.py", "claude_bin.py", "schedule.py", "lms-schedule.py", "web-collect.py", "notice-filter.py", "nowin.py", "options.py", "options.registry.json", "sort.py", "netfetch.py", "filecheck.py", "collect-browser.py", "collect-tick.py", "collect-adapters"]) cp("3_시스템/" + f);   // nowin = brain.py main 이 먼저 부름(없으면 모든 행위가 ModuleNotFoundError · 11-30) · options = 크롬 띄우기·PC 깨우기 값
 cp(".claude/skills/mobility/scripts/alarms.py");   // 폰 알림 엔진 = mobility(11-16 · 없으면 수집 창이 «알림» 칸을 안 그림)
 for (const f of fs.readdirSync(path.join(REAL, "3_시스템/_index/collect"))) if (f.endsWith(".json")) cp("3_시스템/_index/collect/" + f);
 fs.writeFileSync(path.join(TV, "3_시스템/ingest_vision.py"), "def subscription():\n    return '시험 멈춤'\n"); // 판정은 구독 관문에서 멈춘다 — claude 를 안 부른다
@@ -348,7 +348,7 @@ try {
   hits.length = 0;
   await click('[data-aid="zz301"][data-op="rescue"]');
   ok("장부 글 살리기 = 받아서 볼트로", await until(() => ST().zz301.path && hits.includes("/view?id=zz301") && fs.existsSync(path.join(TV, ST().zz301.path))), JSON.stringify([hits, ST().zz301]));
-  ok("살리기 = 쓸모 표시 · 일어난 일에 제목", await until(async () => J("3_시스템/_index/collect/평가.json")[`${LOCAL}:zz301`]?.평가 === "쓸모" && (await text()).includes("살림 · 글 zz301 제목")));
+  ok("살리기 = 쓸모 표시 · 일어난 일에 제목", await until(async () => J("3_시스템/_index/collect/평가.json")[`${LOCAL}:zz301`]?.평가 === "쓸모" && /(살림|승인)[^\n]*zz301/.test(await text())), JSON.stringify([J("3_시스템/_index/collect/평가.json")[`${LOCAL}:zz301`], ((await text()).match(/.{0,30}zz301.{0,30}/g) || []).slice(0, 4)]));   // 단추 이름 살리기 → 승인(11-09) · 기록 칸 글 = «승인 <글> → <자리>»
   await until(() => inFrame(`return document.querySelector('.stats .sel b')?.textContent === '1'`));
   await click('[data-seg="arch"]');
   await until(() => has('[data-aid="zz303"][data-op="restore"]'));
@@ -423,7 +423,7 @@ try {
   const led = LEDGER().filter((e) => e.action === "collect_desk.set");
   ok("장부에 남음", led.length >= 12 && led.every((e) => e.code === 0), `${led.length}줄`);
   await select(SCI);
-  ok("내 동작이 일어난 일에", await until(() => has(".ev .me")));
+  ok("내 동작이 일어난 일에", await until(() => has(".ev .me, .hr.me")));   // 기록 칸 새 꼴(hist · .hr.me) — 옛 꼴(.ev)은 연습 자료에만
   const labels = await inFrame(`return [...document.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label'))`);
   ok("이름표 8자·기호", labels.every((l) => l.length <= 8 && !/[—(]/.test(l)), [...new Set(labels)].join(","));
   ok("가로 넘침 없음", await inFrame(`return document.documentElement.scrollWidth <= innerWidth`));

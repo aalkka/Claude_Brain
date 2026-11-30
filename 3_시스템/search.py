@@ -489,6 +489,34 @@ def reindex(full=False, auto=False):
 _ENC = {}
 
 
+def _cap_threads(after=False):
+    """큰 색인 동안 계산 스레드를 코어 절반으로(BRAIN_INDEX_THREADS 로 바꿈) · 프로세스 우선순위를 «보통 아래»로 — 사람이 쓰는 PC 가 안 묶이게.
+    numpy(BLAS)는 처음 불러오기 전에 환경 값으로만 줄어든다 · torch 는 불러온 뒤 set_num_threads. 실패는 그냥 지나감(색인은 그대로 돈다)."""
+    try:
+        k = max(1, int(os.environ.get("BRAIN_INDEX_THREADS") or (os.cpu_count() or 2) // 2))
+    except ValueError:
+        k = max(1, (os.cpu_count() or 2) // 2)
+    if not after:
+        for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+            os.environ.setdefault(v, str(k))
+        if sys.platform == "win32":
+            try:
+                import ctypes
+                k32 = ctypes.windll.kernel32
+                k32.GetCurrentProcess.restype = ctypes.c_void_p             # 64비트 가짜 핸들(-1)이 int 로 잘리면 실패한다
+                k32.SetPriorityClass.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+                k32.SetPriorityClass(k32.GetCurrentProcess(), 0x4000)       # BELOW_NORMAL_PRIORITY_CLASS
+            except Exception:
+                pass
+        return
+    t = sys.modules.get("torch")
+    if t is not None:
+        try:
+            t.set_num_threads(k)
+        except Exception:
+            pass
+
+
 def _encoder(model_name, n):
     """증분은 _NumpyBert(torch 없음), 크거나 numpy 가 안 되면 기존 sentence_transformers."""
     def np_enc():
@@ -548,7 +576,11 @@ def _reindex(full=False):
         loud = full or first or len(to_embed) >= 500   # 전체 재색인·첫 색인·큰 변경 = 몇 분 — 말없이 돌면 멈춘 줄 안다(11-26 새 설치 첫 색인 · 코어 2개 PC 12분+)
         if loud:
             print(f"색인 만드는 중 — 노트 {len(meta)} · 조각 {len(to_embed)} · 모델을 처음 받으면 몇 분 더(약 470MB)", file=sys.stderr, flush=True)
+        if loud:
+            _cap_threads()                       # 첫 색인·전체·큰 변경 = 코어 전부를 몇 분 쥐어 PC 가 묶였다(11-30 · 새 설치 시험 볼트 여럿)
         model = _encoder(model_name, len(to_embed))   # 지연로드: 임베딩할 변경분 있을 때만 · 증분은 torch 없이
+        if loud:
+            _cap_threads(after=True)
         docs = [pdoc(model_name, c) for _, c in to_embed]
         if not loud:
             vecs = model.encode(docs, normalize_embeddings=True, show_progress_bar=False, batch_size=32)

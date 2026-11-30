@@ -355,7 +355,7 @@ def run_task(name):
 
 
 def mutex_exists(name):
-    """다른 감시가 떠 있나(예 옛 gpu_guard = Local\\brain_gpu_guard) — 떠 있으면 겹치는 일을 그쪽에 맡긴다."""
+    """다른 감시가 떠 있나(옛 판에서 넘어온 PC 만 · 예 옛 gpu_guard = Local\\brain_gpu_guard) — 떠 있으면 겹치는 일을 그쪽에 맡긴다 · 새 설치엔 없어 건너뜀."""
     if not IS_WIN:
         return False
     h = ctypes.windll.kernel32.OpenMutexW(0x00100000, False, name)   # SYNCHRONIZE
