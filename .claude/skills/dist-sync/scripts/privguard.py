@@ -267,7 +267,56 @@ def knowledge_values(vault, allow, shipped, skip=()):
             k = v.lower()
             if SESSION.fullmatch(v) and k not in allow and k.replace("_", "-") not in shipped and v not in out:
                 out[v] = "세션 이름"
+    # 개인화 파트 값(기능 옆 personal/ · 매니페스트 "personal" glob 의 JSON) — 옮겨 둔 개인 값이 제품 글에 다시 들어오면 잡는다
+    for v in personal_values(vault):
+        if keep(v, allow, shipped, True) and v not in out:
+            out[v] = PV
     return sorted(out.items(), key=lambda x: (x[1], x[0]))
+
+
+PV = "개인화 파트 값"
+
+
+def _pv_strings(o, depth=0):
+    """맨 위 칸 이름(기능이 읽는 칸 = 제품 낱말)과 «_» 설명 칸은 빼고, 그 아래 값·칸 이름(사상 표의 열쇠)을 낸다."""
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if str(k).startswith("_"):
+                continue
+            if depth:
+                yield str(k)
+            yield from _pv_strings(v, depth + 1)
+    elif isinstance(o, list):
+        for v in o:
+            yield from _pv_strings(v, depth + 1)
+    elif isinstance(o, str):
+        yield o
+
+
+def personal_values(vault):
+    """제품 뿌리(.claude/skills · 3_시스템) 안 개인화 파트 JSON 의 글 값 — 설명 글(40자 넘음·빈칸 넷 이상)과 볼트에 있는 상대 경로는 뺀다."""
+    out = set()
+    for root in (os.path.join(vault, ".claude", "skills"), os.path.join(vault, "3_시스템")):
+        stop = norm(os.path.join(vault, ".claude", "skills")) if root.endswith("skills") else norm(vault)
+        for dp, dns, fns in os.walk(root):
+            dns[:] = [d for d in dns if d not in ("node_modules", "__pycache__", ".git") and not d.startswith("_index")]
+            for fn in fns:
+                p = os.path.join(dp, fn)
+                if not fn.endswith(".json") or not personal_part(p, stop):
+                    continue
+                try:
+                    with open(p, encoding="utf-8") as f:
+                        d = json.load(f)
+                except (OSError, ValueError):
+                    continue
+                for s in _pv_strings(d):
+                    s = s.strip()
+                    if not s or len(s) > 40 or s.count(" ") > 3:
+                        continue
+                    if ("/" in s or "\\" in s) and os.path.exists(os.path.join(vault, *re.split(r"[\\/]", s.strip("/\\")))):
+                        continue
+                    out.add(s)
+    return sorted(out)
 
 
 def _alt(values, edge=False):

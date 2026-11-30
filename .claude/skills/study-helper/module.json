@@ -16,6 +16,7 @@
   },
   "contributes": {
     "tutorial": ".claude/skills/study-helper/tutorial",
+    "outside": ".claude/skills/study-helper/outside.json",
     "manual": [{"file": ".claude/skills/study-helper/manual/설명서-study-helper.md", "name": "공부 도구", "gist": "풀이 · 채점 · 모의고사 · 기록시트 · 강의 정리 · 도해"}],
     "doctor": ["{py}", ".claude/skills/study-helper/scripts/doctor.py"]
   }

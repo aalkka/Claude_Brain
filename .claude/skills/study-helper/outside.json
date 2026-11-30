@@ -1,0 +1,16 @@
+{
+ "이름": "학습 도우미",
+ "항목": [
+  {
+   "id": "study-helper.lecture-pkgs",
+   "이름": "강의 전사 패키지(yt-dlp · faster-whisper · imageio-ffmpeg)",
+   "기기": "pc",
+   "종류": ["파이썬 패키지"],
+   "필수": false,
+   "까닭": "강의 영상·유튜브를 전사(ingest-lecture)할 때만 쓴다. 자막이 있으면 yt-dlp 하나, 자막이 없으면 Whisper(faster-whisper)와 ffmpeg 가 든다. 다른 기능은 이 패키지 없이 돈다.",
+   "재기": {"명령": "py -3 -c \"import yt_dlp, faster_whisper, imageio_ffmpeg\""},
+   "하기": "py -3 -m pip install --user yt-dlp faster-whisper imageio-ffmpeg",
+   "안내": ["Claude 에게 «강의 전사 패키지 설치해 줘» 라고 하면 하기 명령을 대신 돌린다(사람 승인 뒤).", "직접 하려면 터미널에 하기 명령을 붙여 넣고 Enter — 몇 분 걸린다(약 200MB)."]
+  }
+ ]
+}

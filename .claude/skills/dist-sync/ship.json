@@ -232,6 +232,7 @@
    "3_시스템/tokens.py",
    "3_시스템/topic.py",
    "3_시스템/topic_suggest.py",
+   "3_시스템/vaultlink.py",
    "3_시스템/views.json",
    "3_시스템/weekly.py",
    "3_시스템/winwatch.py",

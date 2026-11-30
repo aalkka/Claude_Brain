@@ -37,8 +37,8 @@
   {
    "id": "vc-redist",
    "이름": "Microsoft Visual C++ 재배포 패키지(x64)",
-   "종류": ["프로그램 설치"],
-   "쓰는 곳": ["3_시스템/search.py"],
+   "종류": ["프로그램 설치", "레지스트리"],
+   "쓰는 곳": ["3_시스템/search.py", "3_시스템/brain.py"],
    "필수": true,
    "까닭": "검색 모델이 쓰는 torch 가 이것 없이는 «c10.dll … WinError 126»으로 안 뜬다 — 찾기·첫 색인이 통째로 죽는다(11-27 빈 윈도 실측). 다른 프로그램이 이미 깔아 둔 PC 가 많다.",
    "확인": "$k = 'HKLM:\\SOFTWARE\\Microsoft\\VisualStudio\\14.0\\VC\\Runtimes\\x64'; if ((Test-Path $k) -and ((Get-ItemProperty $k).Installed -eq 1)) { exit 0 } else { exit 1 }",

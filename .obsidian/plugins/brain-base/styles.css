@@ -592,7 +592,16 @@ body.bb-gating .status-bar { display: none; }
 .bb-ts-chip.is-rec { border-style: dashed; border-color: var(--interactive-accent); color: var(--text-accent); cursor: pointer; }
 .bb-ts-chip.is-rec:hover { background: var(--background-modifier-hover); }
 .bb-ts-chip.is-set { border-color: var(--interactive-accent); color: var(--text-normal); }
-.bb-ts-line .bb-ts-more { visibility: hidden; }
-.bb-ts-line:hover .bb-ts-more { visibility: visible; }
+/* 0.50.4 — ∨ 는 늘 보임(A① · 터치에도 길이 있게) · 찾기 창 별칭 · 새 주제 무리 줄(A⑦~⑨) */
+.bb-ts-line .bb-ts-pick { color: var(--text-faint); padding: 2px; }
+.bb-ts-line .bb-ts-pick svg { width: 14px; height: 14px; }
+.bb-ts-find { display: flex; align-items: baseline; gap: 8px; }
+.bb-ts-find .bb-ts-al { color: var(--text-faint); font-size: var(--font-ui-smaller); }
+.bb-tp-row.bb-ts-sub { padding-left: 22px; }
+.bb-tp-row.bb-ts-group.is-named .bb-tp-text { display: flex; align-items: center; min-width: 0; }
+.bb-tp-row.bb-ts-group.is-named .bb-tp-flair { color: var(--text-muted); }
+.bb-tp-row.bb-ts-group.is-busy .bb-ts-name svg { animation: bb-ts-spin 1.2s linear infinite; }
+.bb-tp-row.bb-ts-group .bb-ts-name, .bb-tp-row.bb-ts-group .bb-ts-accept, .bb-tp-row.bb-ts-group .bb-ts-drop { visibility: visible; }
+@keyframes bb-ts-spin { to { transform: rotate(360deg); } }
 .bb-tp-row.bb-ts-row .bb-tp-flair { color: var(--text-accent); }
 .bb-tp-row.bb-ts-row:hover:has(.bb-tp-start) .bb-tp-flair { display: inline; }

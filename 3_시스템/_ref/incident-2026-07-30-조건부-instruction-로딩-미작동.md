@@ -126,4 +126,3 @@ status: active
 2. **경로 앵커가 다르다** — 유저 설정에서 `/path`는 `~/.claude/path`로 앵커된다. 공식 문서: *"A deny rule such as `Read(/secrets/**)` in user settings blocks `~/.claude/secrets/**`, not a `secrets` directory in your project."* → `Edit(/3_시스템/hooks/**)`가 `~/.claude/3_시스템/hooks/**`(부재 경로)를 가리켜 **볼트는 전혀 보호되지 않는다.**
 
 **게이트는 프로젝트 `.claude/settings.json`에 둔다** — 앵커가 프로젝트 루트이고, git에 추적되어 배포판에도 딸려간다. 유저 전역 쓰기는 classifier가 차단하므로(→ [[incident-2026-07-30-유저전역설정-classifier차단]]) 원복은 사용자 직접 수행.
-

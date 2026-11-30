@@ -191,8 +191,8 @@ def layer_gaps(A, ship):
         return []
     out, ack = [], load_ack(A)
     for r in sorted(tracked(A)):
-        if r.startswith(tuple(dd.DIST_PLUGINS)) or dd.PERSONAL_PART in r.split("/")[:-1] or acked(ack, r, ALWAYS):
-            continue                     # 플러그인 = 따로 옮김 · 기능 옆 personal/ = 일부러 안 실음 · --always 로 적은 자리
+        if r.startswith(tuple(dd.DIST_PLUGINS)) or dd.PERSONAL_PART in r.split("/")[:-1] or acked(ack, r, ALWAYS) or r.startswith(dd.SEED_STORE):
+            continue                     # 플러그인 = 따로 옮김 · 기능 옆 personal/ = 일부러 안 실음 · --always 로 적은 자리 · 씨앗 저장소 = 뽑기가 제자리에 넣음(11-30)
         feat = dd.shipped(ship, r)
         if not feat:
             continue

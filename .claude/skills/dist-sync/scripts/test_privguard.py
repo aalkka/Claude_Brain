@@ -230,6 +230,15 @@ def main():
         got = pg.scan([("x.py", 1, 'A = {"가짜태그둘": 1}'), ("x.py", 2, "# 가짜태그둘 은 글")],
                       [(r"(?<=[\"'])(?:가짜태그둘)(?=[\"'])", pg.QTAG)], set())
         check("⑤ 태그(코드 값) = 따옴표 안만", [h[1] for h in got] == [1], str(got))
+
+        # ⑥ 개인화 파트 값 — personal/ JSON 의 값·사상 표 열쇠는 꼴 · 맨 위 칸 이름·«_» 설명·볼트에 있는 경로·긴 글은 아님
+        write(os.path.join(kv, "3_시스템", "README.md"), "x")
+        write(os.path.join(kv, ".claude", "skills", "foo", "personal", "values.json"), json.dumps(
+            {"_": "이 칸은 설명 글이라 꼴이 아니다", "호칭칸": "가짜호칭님", "사상": {"가짜열쇠말": "배움"},
+             "경로": "3_시스템/README.md", "긴글": "여러 낱말이 이어진 긴 설명 글은 꼴로 만들지 않는다 정말로"}, ensure_ascii=False))
+        vals = dict(pg.knowledge_values(kv, set(), set()))
+        check("⑥ 개인화 파트 값·열쇠 = 꼴", vals.get("가짜호칭님") == pg.PV and vals.get("가짜열쇠말") == pg.PV, str(sorted(vals)))
+        check("⑥ 칸 이름·설명·있는 경로·긴 글은 아님", not any(k in vals for k in ("호칭칸", "사상", "3_시스템/README.md")) and not any(v == pg.PV and len(k) > 40 for k, v in vals.items()), str(sorted(vals)))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print("\n%s" % ("전부 통과" if not FAIL else "실패 %d: %s" % (len(FAIL), ", ".join(FAIL))))
