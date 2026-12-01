@@ -565,6 +565,7 @@ def plan_of(t):
                 ops += docx_to_pdf_ops(r, os.path.splitext(dst)[0] + ".pdf", t["why"])
             else:
                 ops.append({"op": "mv", "src": r, "dst": dst, "why": "지식으로 승격(다시 못 만듦) — " + t["why"]})
+    unique_names(ops, t, stem)
     if ops:  # 폴더째 비운다(사용자 11-02 «하위 폴더가 없도록») — 안쪽 폴더부터 · 작업 폴더 · 이 작업 하나만 있던 주제·영역 폴더까지
         if t["dir"]:  # fileops rmdir 은 파일이 없으면 빈 하위 폴더째 지운다
             ops.append({"op": "rmdir", "path": t["path"], "why": "끝난 작업 폴더 — 안을 다 승격·휴지통한 뒤 비었을 때만(빈 하위 폴더째)"})
@@ -575,6 +576,113 @@ def plan_of(t):
             a, top = top, os.path.dirname(top)
     note = "보낸 파일과 이름이 다른 파일 %d개(%s) — 자동으로 비우지 않음 · 승인 뒤 --apply" % (len(held), ", ".join(held[:3])) if held else ""
     return ops, note
+
+
+def md_names():
+    """지식 층·_ref 의 md 이름(대소문자 무시) — 종료 점검이 이름 겹침을 재는 범위와 같다."""
+    out = set()
+    for root in (roles.abs("knowledge"), os.path.join(HERE, "_ref")):
+        for dp, dn, fn in os.walk(root):
+            dn[:] = [d for d in dn if not d.startswith(".")]
+            out.update(f[:-3].casefold() for f in fn if f.lower().endswith(".md"))
+    return out
+
+
+def unique_names(ops, t, stem):
+    """지식 층으로 가는 md 이름이 볼트나 같은 계획 안에서 겹치면 «<작업>-<하위 폴더…>-<이름>.md» 로 바꾼다(제자리 고침).
+    왜: [[이름]] 링크가 모호해진다 — 끝낸 작업을 통째로 승격하면 설계.md·README.md·SKILL.md 같은 흔한 이름이 그대로 들어왔다(12-01)."""
+    k = roles.path("knowledge") + "/"
+    mds = [o for o in ops if o.get("op") == "mv" and o["dst"].startswith(k) and o["dst"].lower().endswith(".md")]
+    if not mds:
+        return
+    have = md_names()
+    n = {}
+    for o in mds:
+        b = os.path.basename(o["dst"])[:-3].casefold()
+        n[b] = n.get(b, 0) + 1
+    clash = lambda o: (lambda b: b in have or n[b] > 1)(os.path.basename(o["dst"])[:-3].casefold())  # noqa: E731
+    taken = set(have) | {os.path.basename(o["dst"])[:-3].casefold() for o in mds if not clash(o)}
+    for o in [o for o in mds if clash(o)]:
+        d, name = o["dst"].rsplit("/", 1)
+        inner = o["src"][len(t["path"]) + 1:].split("/")[:-1] if t["dir"] and o["src"].startswith(t["path"] + "/") else []
+        parts = [p for p in [stem] + inner if p] + [name[:-3]]
+        new = "-".join(dict.fromkeys(parts))  # 작업 이름과 파일 이름이 같으면 한 번만
+        cand, i = new, 2
+        while cand.casefold() in taken:
+            cand, i = "%s-%d" % (new, i), i + 1
+        taken.add(cand.casefold())
+        o["dst"] = "%s/%s.md" % (d, cand)
+        o["why"] += " · 이름 겹침 → %s" % cand
+
+
+def note_gist(path):
+    """MOC 한 줄 설명 — 머리 «title»·«description» → 첫 # 제목 → 파일 이름."""
+    try:
+        txt = open(path, encoding="utf-8", errors="ignore").read(20000)
+    except OSError:
+        return ""
+    body = txt
+    if txt.startswith("---"):
+        head, _, body = txt[3:].partition("\n---")
+        for key in ("title", "description"):
+            m = re.search(r"^%s:\s*(.+)$" % key, head, re.M)
+            if m and m.group(1).strip().strip("\"'"):
+                return m.group(1).strip().strip("\"'")
+    m = re.search(r"^#\s+(.+)$", body, re.M)
+    return m.group(1).strip() if m else ""
+
+
+def moc_register(events, topic):
+    """승격한 md 를 MOC 의 그 주제 칸(### <주제>) 끝에 한 줄씩 올린다 → 올린 수.
+    왜: 새 노트는 MOC 에 올리는 것이 규약인데 정리 대본이 옮기기만 해서, 정리 뒤 아무 세션의 종료 점검이나 막혔다(12-01)."""
+    moc_rel = roles.config()["roles"].get("moc")
+    if not moc_rel:
+        return 0
+    moc = os.path.join(VAULT, *moc_rel.split("/"))
+    if not os.path.isfile(moc):
+        return 0
+    k, mods = roles.path("knowledge") + "/", roles.path("modules") + "/"
+    text = open(moc, encoding="utf-8").read()
+    day = dt.date.today().strftime("%m-%d")
+    new, seen = [], set()
+    for ev in events:
+        dst = ev.get("dst") or ""
+        if ev.get("op") != "mv" or not dst.lower().endswith(".md") or not dst.startswith(k) or dst.startswith(mods) or "/_" in dst:
+            continue
+        stem = os.path.basename(dst)[:-3]
+        if re.search(r"\[\[" + re.escape(stem) + r"[\]|#]", text, re.I) or stem.casefold() in seen:
+            continue
+        seen.add(stem.casefold())
+        head = "- [[%s]] — " % stem
+        gist = " ".join((note_gist(os.path.join(VAULT, *dst.split("/"))) or stem).split())
+        gist = "%s(%s 작업 승격)" % (gist + " " if gist != stem else "", day)
+        room = 150 - len(head)
+        new.append(head + (gist if len(gist) <= room else gist[:room - 1] + "…"))
+    if not new:
+        return 0
+    lines = text.split("\n")
+    at = next((i for i, x in enumerate(lines) if x.strip() == "### " + topic), None)
+    if at is None:  # 주제 칸이 없으면 그 영역 끝에 칸을 만든다 · 영역도 없으면 notes 칸 끝
+        area = meta(topic).get("영역")
+        sec = next((i for i, x in enumerate(lines) if area and x.strip() == "## " + area), None)
+        if sec is None:
+            sec = next((i for i, x in enumerate(lines) if x.strip() == "## notes"), None)
+        if sec is None:
+            lines += ["### " + topic]
+            at = len(lines) - 1
+        else:
+            end = next((i for i in range(sec + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+            while end - 1 > sec and not lines[end - 1].strip():
+                end -= 1
+            lines[end:end] = ["### " + topic]
+            at = end
+    end = next((i for i in range(at + 1, len(lines)) if lines[i].startswith("#")), len(lines))
+    while end - 1 > at and not lines[end - 1].strip():
+        end -= 1
+    lines[end:end] = new
+    with open(moc, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines))
+    return len(new)
 
 
 def write_plans(st):
@@ -632,6 +740,7 @@ def finish(path, by="script:work"):
         err = str(e)
     if ctx.events:
         fileops.write_view(ctx)
+        moc_register(ctx.events, t["topic"])
         swept = load_swept()
         if path not in swept:
             save_swept(swept + [path])
@@ -661,6 +770,7 @@ def sweep():
             print("못 비움 %s — %s" % (t["path"], e))
         if ctx.events:
             fileops.write_view(ctx)
+            moc_register(ctx.events, t["topic"])
             swept.append(t["path"])
             out.append({"path": t["path"], "batch": ctx.batch})
     if out:

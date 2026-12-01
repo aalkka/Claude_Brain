@@ -186,6 +186,7 @@
 "d7189c38d662": "fd7ce028d99b551d"
 },
 ".claude/skills/dist-sync/report.json": {
+"2a265d053546": "cb7866c2523cc29e",
 "6b2a0e41ed51": "adb188e329e1f007"
 },
 ".claude/skills/dist-sync/scripts/ahead_check.py": {
@@ -203,6 +204,7 @@
 "131fc71fbf31": "e3103e1e18fa4621",
 "1729aa5fa1ab": "094b2644650d8b85",
 "67ddea63d070": "e141848f5268dd8a",
+"83eeb1e86f9f": "e0aaa240e96823b9",
 "9db8a50c7d52": "2023c96ada05aaa9",
 "ae3a662d5ba3": "334433a9df4cf2cc",
 "bea710c55cc3": "a0e058fa51bf1d42",
@@ -217,6 +219,7 @@
 "1547e609896b": "6c816c3fd8b6b127",
 "18421fabb136": "3d665993529d05a1",
 "2850f5376704": "9034358635ca9611",
+"2d4f9daa87c5": "5761a7d987a6bfcb",
 "31e4e5743076": "d46668a53b85f48f",
 "45d52089c612": "ba6082eba5b5b741",
 "4de506ccb99f": "c7c2dcca5cf95dc1",
@@ -288,6 +291,9 @@
 "f144b14a4d64": "ee32a2575b8b68d5",
 "f9c7a30a0a0e": "7e39876e73e496cf"
 },
+".claude/skills/dist-sync/scripts/readme_modules.py": {
+"93144e3ba7e1": "ceb2709915d4afcc"
+},
 ".claude/skills/dist-sync/scripts/remotes.py": {
 "b427cca44196": "26dd7c5b48a86d47",
 "e00a0e84fa71": "7c17c722874a39d0",
@@ -321,8 +327,14 @@
 "cfcc93e37d56": "a15b00a105560745",
 "f2c7f3871fc1": "e6cf2a8cd70357e7"
 },
+".claude/skills/dist-sync/scripts/test_readme_modules.py": {
+"b0b881acd804": "242b91e5ce618cf2"
+},
 ".claude/skills/dist-sync/scripts/test_report.py": {
 "dd3061231db7": "c8200cb3d046ae55"
+},
+".claude/skills/dist-sync/scripts/test_seed_sysdocs.py": {
+"e45c75dfefb5": "5786619f1bcfcc32"
 },
 ".claude/skills/dist-sync/ship.json": {
 "012744975a0c": "e4b808b59f35dfd6",
@@ -342,6 +354,7 @@
 "7fe40d1eb618": "5a81ac4682192bd0",
 "8983e89d4dc3": "5359f05160f2a823",
 "8dac8086b01f": "9fdf2c92338b832c",
+"9d2f709543cc": "d756fd1dceeb5114",
 "9d31409066bc": "a0cd0476b0ba6775",
 "a7f96d3235c2": "c1433ed91c2765d5",
 "bdd10f759839": "884248407e2ad13d",
@@ -359,6 +372,7 @@
 "179b537f4991": "5d7739c4f7ba6714",
 "2b4af894f663": "644b8e53821ad2a4",
 "38a96077bd3c": "3515a37063847f1a",
+"3962a97b66f2": "c3197697743c29ce",
 "4c51b5a8bc84": "3df9a6cd32f2ca61",
 "51c7af4b5d9f": "173ffda0da20c277",
 "7d3aca584536": "3de822b39fd05f21",
@@ -390,6 +404,7 @@
 "9bb33d81f954": "37c5ef97adb481c9",
 "9cbfa41bd689": "49104b0ab5e4af3b",
 "de946bfe2fab": "26ebdcd5b3b40889",
+"e0d20f13148b": "32cf29564ae9fc2b",
 "fdc2bb7474ff": "8b443fd6212fd825"
 },
 ".claude/skills/dist-sync/template.json": {
@@ -928,6 +943,9 @@
 },
 "3_시스템/_eval/door_release_check.py": {
 "85afe9662485": "ee438f8d11de8ce4"
+},
+"3_시스템/_eval/fileops_sysdoc_check.py": {
+"f665a009d553": "8d8f43ba8de4e1f3"
 },
 "3_시스템/_eval/filter_learn_check.py": {
 "0adf9fb878a4": "64e099ec100374df",
@@ -1517,6 +1535,7 @@
 "0046d8298c38": "b68c84f227d24e74",
 "0aacee84b28d": "6296fb66eaebf6be",
 "13ff04370dcf": "044510f4c50f5ac5",
+"16f1e477dd19": "8e1e6be6833baf96",
 "641ba25b7106": "89d828e0062ea1ac",
 "645883f87e40": "daf54046f14968cd",
 "80948005bca1": "c98846e1b10c69c7",
@@ -2087,6 +2106,9 @@
 "712a467fa62f": "9c6148113638f1a6",
 "73fb496afb63": "1609ff6251b212f1"
 },
+"3_시스템/tutorial/10-공간.md": {
+"5cf94953e252": "53f22a18864fb88b"
+},
 "3_시스템/tutorial/2-자료-넣기.md": {
 "034cd65c57b6": "c7b90674fe72df96",
 "2736ddf68a75": "c500613e8ef272ed",
@@ -2122,12 +2144,22 @@
 "b5a6f3426409": "2dbeeb894938b698",
 "c16e67524379": "b3c0ea88602b9f62"
 },
+"3_시스템/tutorial/9-주제-붙이기.md": {
+"5386eb9aa705": "a1a141e1d6eb93da"
+},
+"3_시스템/tutorial/연습 실험 메모.md": {
+"89cdcd610b3c": "10b777bcb500277f"
+},
+"3_시스템/tutorial/연습 회의 메모.md": {
+"dfac249b5663": "65d3ae986c6106f3"
+},
 "3_시스템/tutorial/연습-주제.md": {
 "c28905880755": "3318e5fb1faa613c"
 },
 "3_시스템/tutorial/찾아보기.md": {
 "155047fe9719": "67fda24d19f782d8",
 "259faa54dae0": "120f77e81f9cbe14",
+"388475b8356f": "f52e33d8f8b0f2aa",
 "4bc2b6fdeb16": "617c86fe3ccfb85f",
 "4f163ac1bb9a": "7d0cd4edac9937a6",
 "84d78ff2587b": "67b9c8bf3c2a2e76",
@@ -2138,6 +2170,7 @@
 "feaf57ffa65f": "757b2d9ed78c34af"
 },
 "3_시스템/tutorial_lint.py": {
+"dd10043e1b83": "cd2d9758c96af811",
 "ea7690a42a6a": "02a3e0714580e8fc",
 "f933fa91d077": "ae73e225b367daf3"
 },
@@ -2199,6 +2232,7 @@
 },
 "3_시스템/work.py": {
 "3c4dad2397ba": "48c9ff24ae29c68a",
+"4ea1b7a52994": "321cbabf762b4241",
 "52b530b776ef": "a8164d515ac591df",
 "a109dd83d50d": "01f22bf013ec63a8",
 "bd5f346786f9": "117d875f03230cd1",
@@ -2208,7 +2242,8 @@
 "3_시스템/설명서/설명서-Claude.md": {
 "054928997f47": "7bce14cefd4bcfed",
 "0b9d501d32af": "b15487d8f052a0fb",
-"6bef55278a78": "d82a86426fb553d0"
+"6bef55278a78": "d82a86426fb553d0",
+"a3dc2046d14b": "7c7eb905b63d7217"
 },
 "3_시스템/설명서/설명서-공부와-과제.md": {
 "68076d00f0cf": "9a8829bf2c7a5b55",
@@ -2233,6 +2268,7 @@
 "711e1cb14fe5": "31f8c2f7a9d2b088",
 "7681f82665df": "c33a14db3d780ff9",
 "ad7209985f35": "065d928d0cebabfd",
+"c22050e4e44f": "c0d24ca8987a20b1",
 "c423ec4cf2f4": "89a5ab76a95f4325",
 "d27ebf45f6b8": "138ab1702e337d85",
 "f2fc54b111a7": "70633d029a65fb1e"
@@ -2250,6 +2286,7 @@
 },
 "3_시스템/설명서/설명서-설정과-표.md": {
 "0f0928105840": "577ed8a2b87e4237",
+"30a45638c088": "bce6aca178c6f435",
 "33e99739e52e": "6caf5287217db0c6",
 "b2158ff97c1c": "002375efb2b2f26c",
 "e5e7b7323a3e": "a11af08f242ab483",
@@ -2266,13 +2303,15 @@
 "d1e0485b8e1c": "60fb661af9ca792c"
 },
 "3_시스템/설명서/설명서-원본-보기와-고치기.md": {
-"5eb5cec0b5a5": "29c67b047299fbbd"
+"5eb5cec0b5a5": "29c67b047299fbbd",
+"8a226a660a95": "688ccca693e87252"
 },
 "3_시스템/설명서/설명서-일정과-주제.md": {
 "08c9226b7250": "4baf64254cf33cb4",
 "096e8ce9cf5d": "f95e234bea04b5af",
 "1814a02c21b5": "b324876a9b5768ad",
-"44d21fef3942": "065d23b913a17b10"
+"44d21fef3942": "065d23b913a17b10",
+"b87e836c3102": "52a2fcea85bdebca"
 },
 "3_시스템/설명서/설명서-자료-받기.md": {
 "2cfcff3e4378": "c876d2a69cf0eb44",
@@ -2289,7 +2328,8 @@
 },
 "3_시스템/설명서/설명서-화면과-층.md": {
 "1b4fcd003def": "11bd94c5856518bf",
-"4f3261acb616": "5c37dce2fff9b02b"
+"4f3261acb616": "5c37dce2fff9b02b",
+"6f38acf98a1b": "b793e18ee04b273b"
 },
 "3_시스템/설명서/설명서-활용법.md": {
 "324d751b9264": "4857b960e67361a9",
@@ -2329,6 +2369,7 @@
 "5f42204ae8f3": "dfeae14dec4fe1a0",
 "633bbaf922ab": "c2e31ae738d021e5",
 "6426aa488e15": "fc18d7a0916e238e",
+"6cf2fa16b734": "68be6b713e692a9f",
 "7112c76a6292": "b87da0fb4cb34c31",
 "7334d2716038": "d8f0922a3a13d803",
 "7720662a252f": "e174061c2542dda6",
@@ -2345,6 +2386,6 @@
 "ee6ae77ae203": "d168445d9c0c3e26"
 }
 },
-"rev": "19ecc8ac7d00",
+"rev": "9c62c3f514e8",
 "schema": 1
 }
