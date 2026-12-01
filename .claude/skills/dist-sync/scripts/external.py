@@ -63,7 +63,10 @@ def hit(path, globs):
 def run(cmd, timeout=15, cwd=VAULT, three=False):
     """확인 명령 — PowerShell 한 줄(종료 0 = 됨). 창 없이. three = 모듈 «재기 명령»(1 = 안 됨 · 2 = 모름 → None).
     한도를 넘기면 끄고 5초만 더 기다린 뒤 버린다 — subprocess.run 은 끈 뒤 끝없이 기다려, 커널 대기로 안 죽는 PowerShell 하나에 재기가 20시간 섰다(11-29).
-    종료 코드만 쓰니 출력 파이프를 달지 않는다."""
+    종료 코드만 쓰니 출력 파이프를 달지 않는다.
+    앞에 콘솔 출력 인코딩 UTF-8 을 붙인다 — PowerShell 5.1 은 바깥 명령(git 등) 출력을 콘솔 코드 페이지로 읽어, 한국어 윈도(949)에서
+    git 이 내는 UTF-8 한글 경로가 깨져 `-eq '3_시스템/hooks'` 가 늘 거짓이었다(배포판 사용자 보고 12-01). 콘솔이 없으면 조용히 넘어간다."""
+    cmd = "try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}; " + cmd
     try:
         p = subprocess.Popen(["powershell", "-NoProfile", "-NonInteractive", "-Command", cmd], cwd=cwd, stdin=subprocess.DEVNULL,
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=NOWIN)

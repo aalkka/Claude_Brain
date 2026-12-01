@@ -258,6 +258,7 @@
 },
 ".claude/skills/dist-sync/scripts/external.py": {
 "0834d7f1a2dc": "6a014d832b6cc8c7",
+"40e6deae2743": "6c8b7cf57ad2ff20",
 "42666e5d8d5e": "364b62ae0025968c",
 "588d5be321c7": "288d10e10fa1fade",
 "92cc8ee90a63": "bc0dcea1fa6a1498",
@@ -2386,6 +2387,6 @@
 "ee6ae77ae203": "d168445d9c0c3e26"
 }
 },
-"rev": "9c62c3f514e8",
+"rev": "79b19e1c7cba",
 "schema": 1
 }
