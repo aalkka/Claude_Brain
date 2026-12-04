@@ -1,0 +1,9 @@
+{
+  "설명": "self_sleep 이 자동 재시작(본체 3_시스템/restart.py) 뒤 다시 띄우고 재는 것. 칸 = 3_시스템/after_restart.json 설명. 예약 작업은 승인 뒤 등록되므로 재시작 전에 감시가 떠 있던 PC 만 잰다(was_running).",
+  "항목": [
+    {"id": "self_sleep.run", "name": "자체 절전 감시(예약 «외부뇌 자체 절전»)", "when": "was_running",
+     "was": {"cmd": "self_sleep\\.py\"?\\s+run"},
+     "check": {"proc": {"cmd": "self_sleep\\.py\"?\\s+run"}},
+     "grace_s": 90, "run": ["schtasks", "/run", "/tn", "외부뇌 자체 절전"], "hidden": true, "wait_s": 60}
+  ]
+}

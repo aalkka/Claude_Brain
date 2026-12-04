@@ -560,8 +560,12 @@
 ".claude/skills/self_sleep/.claude-plugin/plugin.json": {
 "4b2165dff318": "7516674478fbc5fe"
 },
+".claude/skills/self_sleep/after_restart.json": {
+"8d7b958c2159": "1565ae6a0676f1a2"
+},
 ".claude/skills/self_sleep/module.json": {
 "3531ae1625ed": "cda3839444ba0905",
+"aab9e7e76fab": "11164741632056ff",
 "dd8f4aa61064": "8e6f27e145574339"
 },
 ".claude/skills/self_sleep/outside.json": {
@@ -1326,7 +1330,8 @@
 "e2a05540c136": "7fe6c6f1cb6afb02"
 },
 "3_시스템/after_restart.json": {
-"d2bbc4020fd2": "7269c1f34c10bcb4"
+"d2bbc4020fd2": "7269c1f34c10bcb4",
+"dedecd5ccea2": "2b5173738e610454"
 },
 "3_시스템/alarms.py": {
 "3835c974594f": "5a5b5f4bb05b1a43",
@@ -2388,6 +2393,6 @@
 "ee6ae77ae203": "d168445d9c0c3e26"
 }
 },
-"rev": "99ad86b3ea64",
+"rev": "c821615fb7cd",
 "schema": 1
 }

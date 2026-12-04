@@ -10,9 +10,6 @@
     {"id": "core.obsidian", "name": "옵시디언", "when": "was_running",
      "was": {"name": "obsidian.exe", "not_cmd": "--type=|--user-data-dir="},
      "check": {"proc": {"name": "obsidian.exe", "not_cmd": "--type=|--user-data-dir="}},
-     "run": ["{localappdata}\\Programs\\Obsidian\\Obsidian.exe"], "minimized": true, "wait_s": 60},
-    {"id": "gpu_guard.run", "name": "절전 지킴이", "when": "always", "module": "gpu_guard",
-     "check": {"proc": {"cmd": "gpu_guard\\.py\"?\\s+run"}},
-     "grace_s": 90, "run": ["schtasks", "/run", "/tn", "외부뇌 절전 지킴이"], "hidden": true, "wait_s": 60}
+     "run": ["{localappdata}\\Programs\\Obsidian\\Obsidian.exe"], "minimized": true, "wait_s": 60}
   ]
 }

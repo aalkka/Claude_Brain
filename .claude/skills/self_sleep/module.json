@@ -16,6 +16,7 @@
   },
   "contributes": {
     "outside": ".claude/skills/self_sleep/outside.json",
+    "after_restart": ".claude/skills/self_sleep/after_restart.json",
     "probe": [
       "{py}",
       ".claude/skills/self_sleep/scripts/self_sleep.py",
